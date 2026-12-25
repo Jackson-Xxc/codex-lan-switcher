@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="Download the Windows client or host for Codex LAN. Set up a relay, track usage, troubleshoot Windows error 1920 and recover saved images.">
+  <meta name="referrer" content="no-referrer">
+  <title>Codex LAN · Switcher and relay for Windows</title>
+  <link rel="alternate" hreflang="zh-CN" href="https://jackson-xxc.github.io/codex-lan-switcher/">
+  <link rel="alternate" hreflang="en" href="https://jackson-xxc.github.io/codex-lan-switcher/en/">
+  <link rel="icon" type="image/svg+xml" href="../media/mark.svg">
+  <link rel="stylesheet" href="../site.css?v=282">
+  <script src="../site.js?v=282" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="guard" viewBox="0 0 24 24"><path d="M12 2 3.5 6v6c0 4 4.5 8.5 8.5 10 4-1.5 8.5-6 8.5-10V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <nav class="wrap">
+      <a href="#main" class="wordmark"><img width="35" height="35" src="../media/mark.svg" alt="">Codex LAN</a>
+      <div class="navlinks"><a href="#setup">Setup</a><a href="#usage">Usage</a><a href="#how">How it works</a><a href="#help">FAQ</a></div>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="../" aria-label="切换到简体中文">简体中文</a>
+      <a class="source" href="https://github.com/Jackson-Xxc/codex-lan-switcher"><svg><use href="#code"/></svg> GitHub <svg><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="release"><span class="win"><i></i><i></i><i></i><i></i></span> WINDOWS x64 <b></b><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2">v2.8.2</a></div>
+        <h1 id="title">Codex switcher<br><em>and LAN relay</em></h1>
+        <p>Switch between your personal account and a LAN relay. Connect to an existing host or run your own to manage access and track usage.</p>
+        <div class="downloads">
+          <a class="btn primary" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanClient-v2.8.2-win-x64.zip"><svg><use href="#download"/></svg> Download client</a>
+          <a class="btn second" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanHost-v2.8.2-win-x64.zip"><svg><use href="#download"/></svg> Download host</a>
+        </div>
+        <div class="extras"><a class="jump" href="#setup">Set up with Codex <svg><use href="#next"/></svg></a><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/SHA256SUMS.txt">Checksums</a></div>
+        <div class="panel-credit">
+          <div>Host panel <a class="upstream" href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center">CPAMC <svg><use href="#out"/></svg></a> <a class="panel-version" href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9">v1.29.9</a><a class="preview-link" data-zoom href="../media/cpamc-en.png?v=282">Panel preview <svg><use href="#zoom"/></svg></a></div>
+          <p>We track stable CPAMC releases and ship tested updates in new host packages. Installed panels stay on their current version until you upgrade.</p>
+        </div>
+      </div>
+      <div class="exhibit">
+        <div class="stage">
+          <a href="../media/switcher-en.png?v=282" class="screen" data-zoom aria-label="Enlarge screenshot"><img id="display" width="780" height="696" src="../media/switcher-en.png?v=282" alt="Switcher with connection settings, account options and diagnostics" fetchpriority="high"><span><svg><use href="#zoom"/></svg></span></a>
+        </div>
+        <div class="views" aria-label="Preview a screen" role="group">
+          <button data-view="switcher" aria-pressed="true">Switcher</button>
+          <button data-view="host" aria-pressed="false">Host</button>
+          <button data-view="cpamc" aria-pressed="false">Admin</button>
+          <button data-view="usage" aria-pressed="false">Usage</button>
+          <button data-view="repair" aria-pressed="false">Repair</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="wrap section">
+      <div class="section-top">
+        <div><div class="kicker"><i></i> QUICK START</div>
+          <h2>Set up with Codex</h2>
+          <p>Paste the prompt into Codex on the target PC. You can also follow the manual steps below.</p>
+        </div>
+        <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/start.md">Illustrated guide <svg><use href="#out"/></svg></a>
+      </div>
+      <div class="role-controls" role="group" aria-label="Choose what to set up">
+        <button aria-pressed="true" data-role="client">Join a relay</button><button aria-pressed="false" data-role="host">Host a relay</button>
+      </div>
+      <div class="guide">
+        <div class="steps" data-panel="client">
+          <h3>Connect to an existing relay</h3>
+          <ol>
+            <li><strong>Open the switcher</strong><p>Install Codex desktop, extract the client ZIP and open <code>CodexLanSwitcher.exe</code>.</p></li>
+            <li><strong>Import a file or enter the details</strong><p>Click Import file and choose the JSON from your host. Or enter your client key and the relay URL ending in <code>/v1</code>.</p></li>
+            <li><strong>Check the address and switch</strong><p>Save your work, click Use LAN relay and confirm. Start a new chat after Codex restarts.</p></li>
+          </ol>
+          <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanClient-v2.8.2-win-x64.zip">Download client ZIP <svg><use href="#download"/></svg></a>
+        </div>
+        <div class="steps" data-panel="host" hidden>
+          <h3>Set up your own relay</h3>
+          <ol>
+            <li><strong>Start the host</strong><p>Extract the entire ZIP and open <code>StartHost.exe</code>. On first launch the host selects ports, generates keys and creates an empty usage database.</p></li>
+            <li><strong>Connect a model provider</strong><p>Click Copy admin key and open Admin panel. Sign in to <a href="../media/cpamc-en.png?v=282" data-zoom>CPAMC</a>. Choose <a href="../media/management-en.png?v=282" data-zoom>OAuth Login → Codex</a> or configure an API in AI Providers. Click Refresh in the host console.</p></li>
+            <li><strong>Export a connection file</strong><p>For this PC, choose Export local file. For other devices, select a trusted adapter, enable LAN and click Export LAN file.</p></li>
+          </ol>
+          <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanHost-v2.8.2-win-x64.zip">Download host ZIP <svg><use href="#download"/></svg></a>
+        </div>
+        <article class="prompt">
+          <div class="terminal-top"><span class="dots"><i></i><i></i><i></i></span><span id="prompt-name">Client setup prompt</span><span class="ext">.txt</span></div>
+          <div class="prompt-text">
+            <p id="preview">Set up the Codex LAN client on this Windows x64 PC. I only need the switcher.</p>
+            <p id="scope">Codex checks existing installs, verifies the client and opens the switcher. You can import a file or type in your details before switching.</p>
+            <button class="read" id="read" type="button">Read the full prompt <svg><use href="#out"/></svg></button>
+          </div>
+          <div class="prompt-actions"><button class="btn primary" type="button" id="copy-btn"><svg><use href="#copy"/></svg><span>Copy client prompt</span></button><span id="result" role="status">Paste into Codex</span></div>
+          <noscript><a href="commands/client.txt">Client prompt</a> · <a href="commands/host.txt">Host prompt</a></noscript>
+        </article>
+      </div>
+      <div class="safety"><svg><use href="#guard"/></svg><p><strong>Keep keys out of chat.</strong> Share only a local file path or enter the client key in the switcher. You control sign-in, LAN access and the Codex restart. If commands fail, unzip the package manually.</p></div>
+    </section>
+
+    <section id="usage" class="wrap section">
+      <div class="section-top">
+        <div><div class="kicker"><i></i> LOCAL DASHBOARD</div><h2>Check usage by device and export by date</h2>
+          <p>Click Usage on the host to see tokens by IP and model, request trends, failures and data coverage.</p>
+        </div>
+        <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/architecture.md#how-usage-is-counted">How usage is counted <svg><use href="#out"/></svg></a>
+      </div>
+      <div class="dashboard">
+        <a class="dash-image" href="../media/usage-en.png?v=282" data-zoom><img src="../media/usage-en.png?v=282" alt="Sample dashboard with token use, request history and weekly quota estimates" width="1440" height="980" loading="lazy"></a>
+        <aside>
+          <div><h3>Updates every five seconds</h3><p>Usage stays in a local SQLite database. Coverage shows how many requests include token counts.</p></div>
+          <div><h3>Optional weekly estimates</h3><p>With enough data, the host can estimate each IP’s share of quota. Shared devices and missing data affect accuracy. Do not use estimates for billing.</p></div>
+          <div><h3>Local usage dashboard</h3><p>This preview uses sample data. The website has no access to your relay, sessions or accounts.</p></div>
+          <a href="../media/usage-en.png?v=282" class="text-link" data-zoom>Enlarge sample dashboard <svg><use href="#zoom"/></svg></a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="how" class="wrap section">
+      <div class="section-top"><div><div class="kicker"><i></i> HOW IT WORKS</div><h2>What happens when you switch?</h2></div>
+      <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/architecture.md">Architecture and data flow <svg><use href="#out"/></svg></a></div>
+      <ol class="flow">
+        <li><span>01</span><strong>Test local commands</strong><p>The switcher runs Get-Location. It offers MXC repair only for error 1920 after all comparison tests pass.</p><a href="../media/repair-en.png?v=282" data-zoom>See the repair prompt</a></li>
+        <li><span>02</span><strong>Verify the connection</strong><p>After you confirm, the switcher checks the model list. Codex stays open if the URL, key or model check fails.</p></li>
+        <li><span>03</span><strong>Save and switch</strong><p>The switcher backs up your settings, adds the relay and image tool, then restarts Codex. Switching back restores your account snapshot.</p></li>
+        <li><span>04</span><strong>Record usage</strong><p>The host forwards requests to your authorized provider. Its usage database stores metadata such as token counts and source IPs, excluding chat text.</p></li>
+      </ol>
+    </section>
+    <section class="wrap section help" id="help">
+      <div><div class="kicker"><i></i> SUPPORT</div><h2>Frequently asked questions</h2><a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/troubleshooting.md">Troubleshooting guide <svg><use href="#out"/></svg></a></div>
+      <div class="questions">
+        <details open><summary>Which ZIP do I need? Do I need Python?</summary><p>Download the client to join a relay. It needs Codex desktop. To run a relay, download the host. It includes Python, CLIProxyAPI, the CPAMC admin panel and the usage dashboard. You can extract both ZIPs to separate folders on one PC.</p></details>
+        <details><summary>Can I switch between Chinese and English?</summary><p>Use the language button at the top right of the switcher, host console or usage dashboard. The desktop apps follow Windows at first and remember your choice. CPAMC has its own globe menu. Changing language leaves your account and relay running as before.</p></details>
+        <details><summary>How do I upgrade the CPAMC admin panel?</summary><p>The host includes Router-For.ME’s open-source <a href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center">CLI Proxy API Management Center</a>. This release bundles <a href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9">CPAMC v1.29.9</a>. Extract the new host ZIP to a fresh folder. Wait for requests to finish, click Stop host in the old console and run <code>StartHost.exe</code> from the new folder. The default instance keeps accounts, keys and usage history. Enable LAN again if needed. <a href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/start.md#upgrade-the-host-and-admin-panel">Upgrade guide</a></p></details>
+        <details><summary>Where do I find the two dashboards?</summary><p>On the host PC, open <code>StartHost.exe</code>. Click Copy admin key, open Admin panel and sign in to the <a href="../media/cpamc-en.png?v=282" data-zoom>CPAMC dashboard</a> to see requests, models and logs. For tokens by device and CSV exports, click Usage in the host console.</p></details>
+        <details><summary>Can I use just one PC?</summary><p>Yes. Choose Export local file on the host and import that file in the switcher on the same PC. Leave LAN access off. You need an authorized model provider to make real requests.</p></details>
+        <details><summary>Why can’t another device connect?</summary><p>Check the selected adapter, LAN access and exported file type. Verify routing and firewall rules against the port in the console. The LAN gateway uses unencrypted HTTP. Use it only on a trusted network and keep it off the public internet.</p></details>
+        <details><summary>Can I undo a repair for Windows error 1920?</summary><p>When the checks pass, choose Repair and switch or Switch only. Repair backs up your settings and reruns the test. If your backup still matches, use Restore settings in Troubleshoot. <a data-zoom href="../media/diagnostics-en.png?v=282">View diagnostics</a></p></details>
+        <details><summary>Where are my generated images?</summary><p>Click Open image folder. If the file is missing, open Troubleshoot and select a session by time. Inspect the preview and dimensions before exporting a PNG. Image generation requires provider support. A thumbnail alone cannot restore a full-resolution original.</p></details>
+        <details><summary>Does the relay keep running when I close the window?</summary><p>Yes. Click Stop host to shut down the service. The host does not start automatically with Windows. When you start it again, LAN access is off by default.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><div><a class="wordmark" href="#main"><img width="28" height="28" src="../media/mark.svg" alt="">Codex LAN</a><p>An independent community project unaffiliated with OpenAI. Use only authorized devices and services.</p></div>
+    <div class="foot-links"><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2">Releases and checksums</a><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/en/guides/development.md">Build guide</a><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/issues">Report an issue ↗</a></div>
+  </footer>
+  <dialog id="viewer" aria-label="Enlarged preview"><button class="x" aria-label="Close preview"><svg><use href="#close"/></svg></button><img alt="Screenshot"></dialog>
+  <dialog id="reader" aria-labelledby="reader-title"><button class="x" aria-label="Close prompt"><svg><use href="#close"/></svg></button><h3 id="reader-title">Full setup prompt</h3>
+    <textarea aria-label="Setup prompt to copy" readonly></textarea><div class="prompt-actions"><button type="button" class="btn primary" id="copy-full"><svg><use href="#copy"/></svg>Copy for Codex</button><span id="full-result" role="status"></span></div></dialog>
+<script type="application/json" id="commands">{"client": "Set up the Codex LAN client on this Windows x64 PC. I only need the switcher.\n\nCheck that Codex desktop is installed and look for an existing switcher. Preserve my personal account, models, sessions and unsaved work.\n\nUse the v2.8.2 installer from https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/Install-CodexLan.ps1 only. Verify its SHA-256 against c8cf2f7e64b1263ac40f274c89516de554e619a5c98fb29b6cf277ca70488ad6 and review the script before running it. The script verifies the ZIP. Stop on a mismatch and respect system policy.\n\nPrepare the client with -Role Client -NoGui -Language en. If I supply a trusted local JSON path, pass it to -ConnectionFile for offline validation. Only use -Probe after I confirm the target host. Never ask for, upload or print file contents, passwords or keys.\n\nOpen the verified CodexLanSwitcher.exe. If I supplied a file, prefill the form with --connect and the file path. Otherwise let me enter a relay URL ending in /v1 and the client key in the switcher. Do not switch modes, close Codex, change the sandbox or run inference.\n\nReport what passed. Remind me to save my work, verify the address and click Use LAN relay. The switch restarts Codex.", "host": "Set up a Codex LAN host with the CPAMC admin panel and usage dashboard on this Windows x64 PC.\n\nCheck for existing services, installations and occupied ports. Preserve existing accounts, settings and services. Reuse this version if already running. If an older service is running, stage the new host with -Role Host -StageOnly -Language en, report the actual running version and wait for me to approve downtime before upgrading.\n\nUse the v2.8.2 installer from https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/Install-CodexLan.ps1 only. Verify its SHA-256 against c8cf2f7e64b1263ac40f274c89516de554e619a5c98fb29b6cf277ca70488ad6 and review the script before running it. The script verifies the ZIP. Stop on a mismatch and respect system policy.\n\nPrefer Windows PowerShell 5.1. If the download stalls, place CodexLanHost-v2.8.2-win-x64.zip from the same release next to the script. Let the script verify it.\n\nIf no older service is running, run -Role Host -NoGui -Language en. Use Host.cmd status and /api/health on the local usage port to check the active version, CPAMC 1.29.9, model count and collector. Do not consume usage-queue, run inference, expose credentials or connection files, change the firewall, enable autostart or modify other services.\n\nOpen the verified StartHost.exe only if no older host is running. If no models are available, guide me through Copy admin key, Admin panel, OAuth Login and Codex, or let me configure an authorized API. I will complete authorization myself.\n\nKeep access local. Show me Export local file. If I need other devices, wait for me to confirm a trusted adapter before enabling LAN and explain how to transfer the LAN file securely. Report service readiness, account readiness and cross-device verification separately."}</script>
+</body>
+</html>

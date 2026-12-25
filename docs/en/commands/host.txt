@@ -1,0 +1,13 @@
+Set up a Codex LAN host with the CPAMC admin panel and usage dashboard on this Windows x64 PC.
+
+Check for existing services, installations and occupied ports. Preserve existing accounts, settings and services. Reuse this version if already running. If an older service is running, stage the new host with -Role Host -StageOnly -Language en, report the actual running version and wait for me to approve downtime before upgrading.
+
+Use the v2.8.2 installer from https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/Install-CodexLan.ps1 only. Verify its SHA-256 against c8cf2f7e64b1263ac40f274c89516de554e619a5c98fb29b6cf277ca70488ad6 and review the script before running it. The script verifies the ZIP. Stop on a mismatch and respect system policy.
+
+Prefer Windows PowerShell 5.1. If the download stalls, place CodexLanHost-v2.8.2-win-x64.zip from the same release next to the script. Let the script verify it.
+
+If no older service is running, run -Role Host -NoGui -Language en. Use Host.cmd status and /api/health on the local usage port to check the active version, CPAMC 1.29.9, model count and collector. Do not consume usage-queue, run inference, expose credentials or connection files, change the firewall, enable autostart or modify other services.
+
+Open the verified StartHost.exe only if no older host is running. If no models are available, guide me through Copy admin key, Admin panel, OAuth Login and Codex, or let me configure an authorized API. I will complete authorization myself.
+
+Keep access local. Show me Export local file. If I need other devices, wait for me to confirm a trusted adapter before enabling LAN and explain how to transfer the LAN file securely. Report service readiness, account readiness and cross-device verification separately.

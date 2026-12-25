@@ -1,7 +1,11 @@
-﻿Codex LAN Switcher 2.8.1  ·  Windows x64
+﻿简体中文  /  English below
+
+Codex LAN Switcher 2.8.2  ·  Windows x64
+
+右上角可以切换中英文。
 
 01  在安装了 Codex 桌面版的电脑完整解压，双击 CodexLanSwitcher.exe。
-02  点「导入连接文件」，选择主机私下发来的 JSON。也可手动填写以 /v1 结尾的地址和客户端密钥。
+02  点「导入连接文件」，选择可信主机导出的 JSON。也可手动填写以 /v1 结尾的地址和客户端密钥。
 03  核对主机地址。完成当前任务并保存工作，点击「使用局域网中转」。
 04  工具检测本机命令。仅在检测到 1920 且所有对照测试通过时，才提供「一键修复并切换」。
 05  确认后验证中转，成功才会关闭并重新打开 Codex。请在新对话使用。
@@ -14,3 +18,23 @@
 图文手册 https://jackson-xxc.github.io/codex-lan-switcher/
 源码与版本 https://github.com/Jackson-Xxc/codex-lan-switcher
 本工具为独立社区项目，与 OpenAI 无隶属关系。
+
+──────────────────────────────────────────────────────
+
+Codex LAN Switcher 2.8.2  ·  Windows x64
+
+01  Install Codex desktop first. Extract the full client ZIP and open CodexLanSwitcher.exe.
+02  Click Import file and choose the JSON from your host, or enter a relay URL ending in /v1 and the client key.
+03  Check the address, finish active tasks and save your work. Click Use LAN relay.
+04  The switcher tests local commands. It offers a repair only for Windows error 1920 after all comparison tests pass.
+05  After confirmation, a successful connection check lets the switcher close and reopen Codex. Start a new chat.
+06  To go back, click Use personal account. To recover images, open Troubleshoot.
+
+Use the language button at the top right to switch between English and Simplified Chinese.
+Protect your connection file, CLIPROXY_API_KEY and configuration backups. Use only authorized services.
+LAN HTTP traffic is unencrypted. Use a trusted network. The client does not need a host admin key, provider key or account credentials.
+Command checks do not call a model. Actual conversations and image generation can use provider credits. No credits are included.
+
+Guide https://jackson-xxc.github.io/codex-lan-switcher/en/
+Source and releases https://github.com/Jackson-Xxc/codex-lan-switcher
+This community project is independent of OpenAI.

@@ -1,23 +1,32 @@
 <p align="center"><img src="docs/media/mark.svg" width="74" height="74" alt=""></p>
 <h1 align="center">Codex LAN</h1>
+<p align="center">简体中文　·　<a href="README.en.md"><strong>English</strong></a></p>
 <p align="center"><strong>Windows 局域网中转切换器 · 主机控制台 · 用量统计</strong></p>
 <p align="center">在个人账号和局域网中转之间切换。可以连接已有中转站，也可以在自己的电脑上搭建。</p>
 <p align="center">
   <a href="https://jackson-xxc.github.io/codex-lan-switcher/"><strong>打开图文首页 ↗</strong></a>　·　
   <a href="https://jackson-xxc.github.io/codex-lan-switcher/#setup">复制给 Codex</a>　·　
-  <a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1">下载 v2.8.1</a>
+  <a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2">下载 v2.8.2</a>
 </p>
 
 ## 你需要哪个包？
 
 | 使用场景 | Windows x64 下载 | 解压后打开 |
 | --- | --- | --- |
-| 连接到已有中转站 | **[下载客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip)** | `CodexLanSwitcher.exe` |
-| 搭建中转站、管理授权和查看用量 | **[下载主机端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip)** | `StartHost.exe` |
+| 连接到已有中转站 | **[下载客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanClient-v2.8.2-win-x64.zip)** | `CodexLanSwitcher.exe` |
+| 搭建中转站、管理授权和查看用量 | **[下载主机端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanHost-v2.8.2-win-x64.zip)** | `StartHost.exe` |
 
-客户端需要 Codex 桌面版。主机包内置中转程序、[CPAMC 管理面板](docs/media/cpamc.png)、用量统计和 Python 运行环境。两端都可在同一台电脑上使用。请选择上表中的 ZIP，GitHub 自动生成的 Source code 只包含源码。
+客户端需要 Codex 桌面版。主机包内置中转程序、CPAMC 管理面板、用量统计和 Python 运行环境。两端都可在同一台电脑上使用。请选择上表中的 ZIP，GitHub 自动生成的 Source code 只包含源码。
 
-[安装脚本](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1) · [SHA-256 校验值](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/SHA256SUMS.txt) · [安装步骤](docs/guides/start.md) · [构建与依赖](docs/guides/development.md)
+[安装脚本](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/Install-CodexLan.ps1) · [SHA-256 校验值](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/SHA256SUMS.txt) · [安装步骤](docs/guides/start.md) · [构建与依赖](docs/guides/development.md)
+
+## 管理面板与语言
+
+主机搭配 Router-For.ME 的开源项目 **[CLI Proxy API Management Center（CPAMC）](https://github.com/router-for-me/Cli-Proxy-API-Management-Center)**，本版内置 [v1.29.9](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9)。[预览仪表盘](docs/media/cpamc.png) · [查看授权界面](docs/media/management.png)
+
+后续跟随 CPAMC 上游稳定版更新，通过兼容性验证后随新版主机包发布。已安装的主机不会自动替换面板。升级时请等请求结束，点 **停止主机**，再从新版目录启动。[查看升级步骤](docs/guides/start.md#升级主机与管理面板)
+
+切换器、主机控制台和用量统计都可在右上角切换 **简体中文 / English**。桌面程序首次启动跟随 Windows 显示语言，之后记住你的选择。CPAMC 用右上角的地球图标切换语言。安装脚本支持 `-Language zh` 和 `-Language en`。
 
 <table>
 <tr><th width="50%">切换器</th><th width="50%">中转主机</th></tr>
@@ -50,7 +59,7 @@
 ### 搭建自己的中转站
 
 1. 双击 **StartHost.exe**。首次启动自动选择未占用的端口、生成独立凭据并初始化空统计库。
-2. 点击 **复制管理密码**，再点 **管理面板**，在本机登录 [CPAMC 仪表盘](docs/media/cpamc.png)。进入 [OAuth 登录页](docs/media/management.png) 完成有权使用的账号授权。也可以配置兼容 API。回控制台刷新模型数量。
+2. 点击 **复制管理密码**，再点 **管理面板**，在本机登录 [CPAMC 仪表盘](docs/media/cpamc.png)。进入 [OAuth 登录 → Codex](docs/media/management.png)，点右侧的 **＋**，由账号持有人完成授权。也可以配置兼容 API。回控制台刷新模型数量。
 3. 本机测试选择 **导出本机连接**。其他设备接入时，先选择可信网卡，点击 **开启局域网**，再 **导出局域网连接**。
 4. 点击 **用量统计**，按设备和模型查看用量。关闭控制台后主机继续运行，要退出请点 **停止主机**。
 

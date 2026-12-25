@@ -1,6 +1,6 @@
 # 连接、切换和统计原理
 
-[首页](../../README.md) · [安装与接入](start.md) · [故障排查](troubleshooting.md) · [构建与验证](development.md)
+[首页](../../README.md) · [English](../en/guides/architecture.md) · [安装与接入](start.md) · [故障排查](troubleshooting.md) · [构建与验证](development.md)
 
 ## 一次请求怎样到达上游
 
@@ -11,13 +11,13 @@ flowchart LR
   codex -->|局域网连接| gate["私有 IPv4 网关"]
   gate -->|白名单接口| core["CLIProxyAPI · 回环端口"]
   core -->|用户授权的凭据| upstream["已配置的模型服务"]
-  manager["管理面板 · 本机"] -->|管理密钥| core
+  manager["CPAMC 管理面板 · 本机"] -->|管理密钥| core
   core -->|用量队列和访问记录| collector["本机采集器"]
   collector --> db[("SQLite")]
   db --> stats["用量页和 CSV · 本机"]
 ```
 
-客户端负责连接配置和诊断。主机运行 [CLIProxyAPI v8.0.17](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.0.17) 与 [管理面板 v1.25.4](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.25.4)。用户自行选择获授权的上游。切换器本身不提供模型服务或额度。
+客户端负责连接配置和诊断。主机运行 [CLIProxyAPI v8.0.17](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.0.17) 与 [CLI Proxy API Management Center（CPAMC）](https://github.com/router-for-me/Cli-Proxy-API-Management-Center) 的 [v1.29.9](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9)。用户自行选择获授权的上游。切换器本身不提供模型服务或额度。
 
 ### 主机进程与端口
 
@@ -27,6 +27,14 @@ flowchart LR
 - 每个数据目录有实例锁和带认证的本地命名管道。进程监管使用 Windows Job Object，管理自身与子进程。关闭控制台保留服务，点击停止会退出本实例。没有常驻安装服务、计划任务或开机自启。
 - 初始配置下，管理面板和核心位于 `http://127.0.0.1:中转端口/management.html`，统计页位于 `http://127.0.0.1:统计端口/`。管理 API 需要管理密钥。统计页面只绑定本机，校验 Host，限制跨站读取，没有单独的登录层。能访问该主机回环端口的本地程序或其他用户也可能看到统计，请使用可信的主机。
 - 上游程序用 `-local-model` 启动。固定管理页面随包提供，关闭面板自动更新。请保留工具生成的绑定、端口、管理密钥、本机客户端密钥、认证目录和用量队列配置。管理面板中修改这些基础项可能导致服务与控制台不一致。
+
+### 管理面板与版本
+
+`host/host.py` 中的 `PANEL_VERSION` 和 `PANEL_SHA` 是打包和启动时共同使用的版本与 SHA-256。主机包带有上游原始 `management.html`，控制台通过本机回环地址打开，附带面板版本参数，避免浏览器误用旧缓存。`Host.cmd check` 报告包内版本，`Host.cmd status` 报告正在运行的本实例。旧服务不会因为打开了新控制台而切换文件。
+
+后续跟随 CPAMC 上游稳定版更新，通过兼容性验证后随新版主机包发布。已安装的主机不会自动替换面板。详见[上游版本检查与发布](development.md#跟随-cpamc-更新)。
+
+切换器与控制台把界面语言存入当前 Windows 用户的本地目录。用量页优先使用地址中的 `lang=zh` 或 `lang=en`，其次读取浏览器偏好。CPAMC 独立管理语言。切换显示语言不会改变统计时区、请求协议或账号配置。
 
 ### 两种连接文件
 

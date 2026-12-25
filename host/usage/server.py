@@ -483,12 +483,50 @@ def date_range(query):
     return str(a), str(b)
 
 
+# Localize the response only. Existing statistics and quota history are never rewritten.
+UI_EN = {
+    '未知模型': 'Unknown model',
+    '历史记录 · 模型未知': 'Unknown model (older records)',
+    '等待账号周额度数据': 'Waiting for weekly quota data',
+    '当前有多个账号，现有请求记录无法区分各账号的周额度。': 'Several accounts are connected. Requests cannot be attributed to individual quota windows.',
+    '等待上游返回完整的周额度窗口': 'Waiting for the provider to report a full weekly window',
+    '周额度窗口已切换，等待最新额度快照': 'A new quota window has started. Waiting for a fresh snapshot.',
+    '正在等待本周期额度快照': 'Waiting for a snapshot in this cycle',
+    '仅允许本机访问': 'Local access only',
+    '禁止跨站读取': 'Cross-site access denied',
+    '页面不存在': 'Page not found',
+    '日期格式或范围无效': 'Invalid date format or range',
+    '统计数据暂时不可用': 'Usage data temporarily unavailable',
+}
+
+
+def as_english(report):
+    # Only generated labels can change. Preserve user-supplied model identifiers.
+    week = report.get('weekly_ip')
+    if week and 'message' in week:
+        week['message'] = UI_EN.get(week['message'], week['message'])
+    for account in (report.get('quota') or {}).get('accounts', []):
+        if account.get('name', '').startswith('Codex 账号 '):
+            account['name'] = account['name'].replace('Codex 账号 ', 'Codex account ', 1)
+    for key, message in [('log_error', 'Request logs temporarily unavailable'),
+                         ('queue_error', 'Collection failed. Retrying shortly.'),
+                         ('quota_error', 'Quota refresh failed')]:
+        if report['meta'].get(key):
+            report['meta'][key] = message
+    for record in report['models'] + report['recent']:
+        if record.get('model') in ('未知模型', '历史记录 · 模型未知'):
+            record['model'] = UI_EN[record['model']]
+    return report
+
+
 def make_handler(store, port, relay_port=8317):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
 
         def send(self, data, content_type='application/json; charset=utf-8', status=200, filename=None):
+            if self.english and isinstance(data, dict) and 'error' in data:
+                data['error'] = UI_EN.get(data['error'], data['error'])
             if not isinstance(data, bytes):
                 data = json.dumps(data, ensure_ascii=False).encode()
             self.send_response(status)
@@ -503,11 +541,13 @@ def make_handler(store, port, relay_port=8317):
             self.wfile.write(data)
 
         def do_GET(self):
+            url = urlsplit(self.path)
+            query = parse_qs(url.query)
+            self.english = query.get('lang', ['zh'])[0] == 'en'
             if self.headers.get('Host') not in (f'127.0.0.1:{port}', f'localhost:{port}'):
                 return self.send({'error': '仅允许本机访问'}, status=403)
             if self.headers.get('Sec-Fetch-Site') in ('cross-site','same-site') and self.path.startswith('/api/'):
                 return self.send({'error': '禁止跨站读取'}, status=403)
-            url = urlsplit(self.path)
             try:
                 if url.path in ('/', '/app.js', '/style.css'):
                     file, mime = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css')}[url.path]
@@ -516,7 +556,7 @@ def make_handler(store, port, relay_port=8317):
                         content = content.replace(b'__RELAY_PORT__', str(relay_port).encode())
                     return self.send(content, mime + '; charset=utf-8')
                 if url.path in ('/api/stats', '/api/export', '/api/health'):
-                    start, end = date_range(parse_qs(url.query))
+                    start, end = date_range(query)
                     report = store.report(start, end)
                     if url.path == '/api/health':
                         last = report['meta'].get('queue_last_ok')
@@ -525,11 +565,12 @@ def make_handler(store, port, relay_port=8317):
                     if url.path == '/api/export':
                         output = io.StringIO(newline='')
                         writer = csv.writer(output)
-                        writer.writerow(['日期（北京时间）', '调用次数', '失败次数', '已采集Token的请求数', '已采集Token数'])
+                        writer.writerow(['Date (UTC+8)', 'Requests', 'Failed requests', 'Requests with token data', 'Recorded tokens'] if self.english else
+                                        ['日期（北京时间）', '调用次数', '失败次数', '已采集Token的请求数', '已采集Token数'])
                         for row in report['daily']:
                             writer.writerow([row['day'], row['requests'], row['failed'], row['known'], row['total_tokens'] if row['known'] else ''])
                         return self.send(('\ufeff' + output.getvalue()).encode(), 'text/csv; charset=utf-8', filename=f'usage-{start}-{end}.csv')
-                    return self.send(report)
+                    return self.send(as_english(report) if self.english else report)
                 self.send({'error': '页面不存在'}, status=404)
             except ValueError:
                 self.send({'error': '日期格式或范围无效'}, status=400)

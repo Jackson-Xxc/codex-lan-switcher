@@ -66,17 +66,25 @@ namespace CodexLanSwitcher
 
         private void AddImport(Control parent)
         {
-            importButton=CreateActionButton("导入连接文件",new Point(550,21),new Size(144,36),
+            importButton=CreateActionButton(Lang.T("导入连接文件"),new Point(550,21),new Size(144,36),
                 UiTheme.BlueSoft,UiTheme.SoftHover,UiTheme.Ink,Color.Transparent);
-            importButton.AccessibleDescription="选择主机导出的 JSON 文件，仅填入地址和密钥";
+            importButton.AccessibleDescription=Lang.T("选择主机导出的 JSON 文件，仅填入地址和密钥");
             importButton.Click+=delegate {
-                using(var pick=new OpenFileDialog{Title="导入主机连接文件",Filter="中转连接文件 (*.json)|*.json",
+                using(var pick=new OpenFileDialog{Title=Lang.T("导入主机连接文件"),Filter=Lang.T("中转连接文件 (*.json)|*.json"),
                     CheckFileExists=true, Multiselect=false, RestoreDirectory=true}) {
                     if(pick.ShowDialog(this)==DialogResult.OK)ImportConnection(pick.FileName);
                 }
             };
             parent.Controls.Add(importButton);
             baseUrlBox.TextChanged+=delegate { if(keyBox.TextLength!=0)ClearKeyInput(); };
+        }
+
+        private void ShowImportedDetails()
+        {
+            syncLabel.Text=Lang.T("已导入，等待确认");
+            statusBox.Text=Lang.T("已填入连接信息，尚未发送请求。\r\n\r\n目标    ")+baseUrlBox.Text+
+                Lang.T("\r\n\r\n请向主机管理员核对地址。确认后点击「使用局域网中转」。\r\n连接文件含客户端密钥，请妥善保管。");
+            UpdateLogScrollBar();
         }
 
         private void ImportConnection(string path)
@@ -86,12 +94,9 @@ namespace CodexLanSwitcher
                 ClearKeyInput();
                 baseUrlBox.Text=c.Url;
                 keyBox.Text=c.Key;
-                syncLabel.Text="已导入，等待确认";
-                statusBox.Text="已填入连接信息，尚未发送请求。\r\n\r\n目标    "+c.Url+
-                    "\r\n\r\n请向主机管理员核对地址。确认后点击「使用局域网中转」。\r\n连接文件含客户端密钥，请妥善保管。";
-                UpdateLogScrollBar();
+                ShowImportedDetails();
             } catch {
-                SwitcherNotice.Tell(this,"无法导入连接","请选择主机导出的本地 JSON 连接文件。\r\n也可以手动填写地址和客户端密钥。");
+                SwitcherNotice.Tell(this,Lang.T("无法导入连接"),Lang.T("请选择主机导出的本地 JSON 连接文件。\r\n也可以手动填写地址和客户端密钥。"));
             }
         }
     }

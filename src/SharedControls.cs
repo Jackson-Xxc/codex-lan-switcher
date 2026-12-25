@@ -16,6 +16,46 @@ using System.Xml;
 
 namespace CodexLanSwitcher
 {
+    internal static class LanguageSwitch
+    {
+        internal static PillButton Attach(Form window, Action refresh)
+        {
+            var button = new PillButton { Name = "languageButton" };
+            DialogControls.ActionAt(window, button, NextLabel(), 596, 5, 90, 30, 0);
+            button.Font = UiTheme.SmallFont;
+            button.Click += delegate {
+                bool saved = Lang.Toggle();
+                window.SuspendLayout();
+                try {
+                    UpdateCaptions(window, button);
+                    button.Text = button.AccessibleName = NextLabel();
+                    refresh();
+                } finally {
+                    window.ResumeLayout(true);
+                    window.Invalidate(true);
+                }
+                if (!saved)
+                    SwitcherNotice.Tell(window, Lang.English ? "Language" : "界面语言",
+                        Lang.English ? "Could not save the language preference. This selection applies to this window only."
+                                     : "语言偏好未能保存，本次选择只在当前窗口有效。");
+            };
+            return button;
+        }
+
+        private static string NextLabel() { return Lang.English ? "简体中文" : "English"; }
+        private static void UpdateCaptions(Control control, Control skip)
+        {
+            if (control == skip || control is TextBoxBase) return;
+            if (control is Form || control is Label || control is ButtonBase)
+                control.Text = Lang.Caption(control.Text);
+            if (!String.IsNullOrEmpty(control.AccessibleName))
+                control.AccessibleName = Lang.Caption(control.AccessibleName);
+            if (!String.IsNullOrEmpty(control.AccessibleDescription))
+                control.AccessibleDescription = Lang.Caption(control.AccessibleDescription);
+            foreach (Control child in control.Controls) UpdateCaptions(child, skip);
+        }
+    }
+
     internal static class UiTheme
     {
         internal static readonly Color Canvas = Color.FromArgb(7, 10, 15);
@@ -528,7 +568,7 @@ namespace CodexLanSwitcher
                 e.Graphics.FillPath(backgroundBrush, path);
                 e.Graphics.FillEllipse(dotBrush, 14, 14, 8, 8);
             }
-            string text = relayMode ? "局域网中转模式" : "个人账号模式";
+            string text = relayMode ? Lang.T("局域网中转模式") : Lang.T("个人账号模式");
             TextRenderer.DrawText(e.Graphics, text, Font, new Rectangle(28, 0, Width - 36, Height), foreground,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine);
         }

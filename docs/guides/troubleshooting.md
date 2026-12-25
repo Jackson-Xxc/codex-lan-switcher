@@ -1,16 +1,18 @@
 # 故障排查、备份和卸载
 
-[首页](../../README.md) · [快速开始](start.md) · [工作原理](architecture.md)
+[首页](../../README.md) · [English](../en/guides/troubleshooting.md) · [快速开始](start.md) · [工作原理](architecture.md)
 
 ## 按现象定位
 
 | 遇到的问题 | 优先检查 | 处理办法 |
 | --- | --- | --- |
-| 压缩包里没有 EXE | 是否下载了源代码 | 使用 [发布页](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1) 的 `CodexLanClient` 或 `CodexLanHost` 文件。 |
+| 压缩包里没有 EXE | 是否下载了源代码 | 使用 [发布页](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2) 的 `CodexLanClient` 或 `CodexLanHost` 文件。 |
 | 主机包下载长时间没有进度 | PowerShell 与网络 | 优先用 Windows 自带的 Windows PowerShell 5.1。也可从同一发布页下载主机 ZIP，放在安装脚本旁边再运行。脚本会先校验本地包。 |
 | 主机组件缺失 | 是否完整解压 | 核对 SHA-256，保持 `core`、`runtime`、`usage` 与 EXE 在同一层。设备策略阻止执行时请联系管理员。 |
 | 端口与教程不同 | 主机控制台或 `Host.cmd status` | 首次部署遇到占用自动改用备用端口。已有实例保留原端口。请勿结束其他程序。 |
 | 打不开管理面板 | 是否在主机本机操作 | 点「管理面板」，在回环地址输入当前实例的管理密钥。局域网入口不提供管理页。 |
+| 仍看到旧面板 | `Host.cmd status` 的 `version` 与 `panel_version` | `check` 只检查包内文件。等请求结束后停止旧服务，从新版目录启动，重新点「管理面板」。[完整步骤](start.md#升级主机与管理面板) |
+| 界面语言不一致 | 当前打开的程序 | 切换器、主机和统计页各自可在右上角切换。CPAMC 使用独立的地球菜单。指定 `-Language` 只对本次启动有效。 |
 | 可用模型是 0 | 授权及供应商 | 在管理面板完成授权，回控制台刷新。检查供应商是否启用，模型是否支持所需协议。 |
 | 其他设备连接超时 | 私有 IPv4、网卡、网络隔离 | 主机需显示「局域网已开启」。确认导出的是局域网文件，路由允许互访，防火墙仅放行可信设备。 |
 | HTTP 401 | 密钥与连接类型 | 重置密钥或更换主机后重新导出。客户端无需管理密码。 |
@@ -44,7 +46,7 @@
 
 ```powershell
 $status = .\Host.cmd status | ConvertFrom-Json
-$status | Select-Object running, api, usage, models, relay, dashboard
+$status | Select-Object running, version, panel_version, api, usage, models, relay, dashboard
 if ($status.running) {
     Invoke-RestMethod "http://127.0.0.1:$($status.dashboard)/api/health"
 }
@@ -67,6 +69,7 @@ if ($status.running) {
 
 | 位置 | 内容 |
 | --- | --- |
+| `%LOCALAPPDATA%\CodexLanSwitcher\language.txt` | 本用户的界面语言，保存为 `zh` 或 `en`。 |
 | 主机 `private.json` | 管理、本机、局域网和控制凭据，端口与开关。敏感明文，只供本实例使用。 |
 | 主机 `core\config.yaml`、`auth\` | 中转配置和上游授权。禁止转发。 |
 | 主机 `data\usage.sqlite3`、`data\pending.json` | 统计、额度快照与待提交批次。包含 IP 和请求元数据。 |

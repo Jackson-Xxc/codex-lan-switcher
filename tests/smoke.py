@@ -140,6 +140,12 @@ def test_cli(client, scratch, mock_port, connection):
                           input=''.join(json.dumps(r)+'\n' for r in payload), text=True, encoding='utf-8',capture_output=True,
                           env=dict(os.environ,CLIPROXY_API_KEY='mock-only'),creationflags=FLAGS,timeout=30)
     tools, response = [json.loads(s)['result'] for s in call.stdout.splitlines()]
+    language = os.environ.get('CODEX_LAN_LANGUAGE')
+    if language in ('zh','en'):
+        description = tools['tools'][0]['description']
+        receipt = response['content'][0]['text']
+        assert ('Generate one image' if language=='en' else '生图') in description
+        assert ('PNG saved and verified' if language=='en' else 'PNG 已保存并回读核对') in receipt
     check(tools['tools'][0]['name']=='generate_or_edit_image','embedded stdio MCP tool list')
     check(not response.get('isError') and any(x['type']=='image' for x in response['content']) and
           next(output.glob('*.png')).read_bytes()==(REPO/'assets/codex-lan-switcher-icon.png').read_bytes(),
@@ -166,7 +172,10 @@ def smoke(work, server, client):
             raise RuntimeError(f"failed {args[0]}: {reply.get('error','unexpected success')}")
         return reply
 
-    check(command('check')['installed']==False, 'bundle integrity and clean home')
+    bundle=command('check')
+    check(bundle['installed']==False, 'bundle integrity and clean home')
+    check(bundle['version']==host.VERSION and bundle['panel_version']==host.PANEL_VERSION,
+          'bundle reports the reviewed host and CPAMC versions')
     check(not home.exists(), 'check did not create state')
     foreign=work/'not empty'
     foreign.mkdir()
@@ -196,6 +205,7 @@ def smoke(work, server, client):
             status=command('start')
             check(status['running'] and status['usage'] and status['api'] and status['models']==0 and not status['lan'],
                   'empty account pool, localhost only, usage ready')
+            check(status['panel_version']==host.PANEL_VERSION,'running instance identifies CPAMC version')
             check(command('start')['relay']==relay,'idempotent start')
             check(not host.winports.owns_local(relay,os.getpid()),'foreign listener ownership rejected')
             for path in ('/v1/models','/v0/management/auth-files'):
@@ -205,6 +215,11 @@ def smoke(work, server, client):
             check(fetch(dashboard,'/api/stats',more={'Sec-Fetch-Site':'cross-site'})[0]==403,'cross-site statistics blocked')
             check(f'127.0.0.1:{relay}/management.html'.encode() in fetch(dashboard,'/')[1],'dashboard follows instance port')
             check(json.loads(fetch(dashboard,'/api/stats')[1])['summary']['requests']==0,'clean statistics store')
+            check(fetch(dashboard,'/api/export?lang=en')[1].decode('utf-8-sig').startswith('Date (UTC+8),Requests,')
+                  and fetch(dashboard,'/api/export?lang=zh')[1].decode('utf-8-sig').startswith('日期（北京时间）,'),
+                  'CSV headings follow the requested language')
+            check(json.loads(fetch(dashboard,'/api/stats?lang=en&start=invalid')[1])['error']=='Invalid date format or range',
+                  'dashboard reports date errors in English')
             command('lan','0.0.0.0',expect=False)
             command('export',work/'no-export.json',expect=False)
             check(not (work/'no-export.json').exists(), 'no LAN export when disabled')
@@ -215,6 +230,8 @@ def smoke(work, server, client):
                   'rotate LAN credential only')
             command('stop')
             check(not command('status')['running'], 'confirmed first shutdown')
+            # Emulate the cached static file left by an earlier install.
+            (home/'core/static/management.html').write_text('previous panel',encoding='utf-8')
             cfg=home/'core/config.yaml'
             with cfg.open('a', encoding='utf-8') as f:
                 f.write(f'''
@@ -231,6 +248,8 @@ api-keys:
 ''')
             status=command('start')
             check(status['models']>0 and status['usage'], 'model list after adding offline provider')
+            check(hashlib.sha256(fetch(relay,'/management.html?v='+host.PANEL_VERSION)[1]).hexdigest()==host.PANEL_SHA
+                  and host.read(home/'private.json')==new,'refresh stale CPAMC on restart without replacing keys')
             path=work/'device connection.json'
             command('local',path)
             command('local',path,expect=False)
@@ -247,6 +266,9 @@ api-keys:
             check(report['summary']['requests']==1 and report['summary']['total_tokens']==22,'queue and log reconcile to one request')
             check(len(report['clients'])==1 and report['clients'][0]['ip']=='10.0.0.42','gateway device IP, not supplied forwarding headers')
             check(b',1,0,1,22' in fetch(dashboard,'/api/export')[1],'CSV matches API')
+            check(fetch(dashboard,'/api/export?lang=en')[1].splitlines()[1:]==fetch(dashboard,'/api/export?lang=zh')[1].splitlines()[1:]
+                  and json.loads(fetch(dashboard,'/api/stats?lang=en')[1])['summary']==report['summary'],
+                  'same usage totals and CSV data in both languages')
             check(fetch(dashboard,'/api/stats?start=invalid')[0]==400,'date validation')
             for p in [*list((home/'data').glob('*')),*list((home/'logs').glob('*'))]:
                 if p.is_file():
@@ -267,7 +289,7 @@ if __name__=='__main__':
         work=Path(folder)
         if not args.host or not args.client:
             for role in ('Host','Client'):
-                with ZipFile(REPO/f'dist/CodexLan{role}-v2.8.1-win-x64.zip') as archive:
+                with ZipFile(REPO/f'dist/CodexLan{role}-v2.8.2-win-x64.zip') as archive:
                     archive.extractall(work/role)
         smoke(work, (args.host or work/'Host').resolve(),(args.client or work/'Client/CodexLanSwitcher.exe').resolve())
     print('Verified', COUNT, 'checks')

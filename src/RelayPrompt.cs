@@ -21,14 +21,14 @@ namespace CodexLanSwitcher
             Color color=state==CommandState.NotRun?UiTheme.Muted:state==CommandState.Passed?UiTheme.GreenInk:UiTheme.Warning;
             string value;
             switch(state) {
-                case CommandState.Passed:value="通过";break;
-                case CommandState.Launch1920:value="错误 1920";break;
-                case CommandState.Timeout:value="检测超时";break;
-                case CommandState.NotInstalled:value="未找到程序";break;
-                case CommandState.Policy:value="受策略限制";break;
-                case CommandState.Unsupported:value="暂不支持";break;
-                case CommandState.NotRun:value="未测试";break;
-                default:value="未通过";break;
+                case CommandState.Passed:value=Lang.T("通过");break;
+                case CommandState.Launch1920:value=Lang.T("错误 1920");break;
+                case CommandState.Timeout:value=Lang.T("检测超时");break;
+                case CommandState.NotInstalled:value=Lang.T("未找到程序");break;
+                case CommandState.Policy:value=Lang.T("受策略限制");break;
+                case CommandState.Unsupported:value=Lang.T("暂不支持");break;
+                case CommandState.NotRun:value=Lang.T("未测试");break;
+                default:value=Lang.T("未通过");break;
             }
             TextAt(parent,label,x,10,148,25,UiTheme.SmallFont,UiTheme.Muted);
             TextAt(parent,value,x,35,148,30,UiTheme.SectionFont,color);
@@ -38,8 +38,8 @@ namespace CodexLanSwitcher
         {
             SuspendLayout();
             bool repair=check.CanRepair;
-            Text=check.Current==CommandState.Launch1920?"检测到 Windows 1920":
-                check.Current==CommandState.Failed?"本机命令检测未通过":"本机命令检测未完成";
+            Text=check.Current==CommandState.Launch1920?Lang.T("检测到 Windows 1920"):
+                check.Current==CommandState.Failed?Lang.T("本机命令检测未通过"):Lang.T("本机命令检测未完成");
             AccessibleName=Text;
             BackColor=UiTheme.Canvas;ForeColor=UiTheme.Ink;Font=UiTheme.BodyFont;
             AutoScaleMode=AutoScaleMode.Dpi;
@@ -59,24 +59,24 @@ namespace CodexLanSwitcher
             FormClosed+=delegate{if(mark.Image!=null){mark.Image.Dispose();mark.Image=null;}};
 
             var checks=DialogControls.Card(this,22,65,534,77,UiTheme.Surface,14);
-            CheckItem(checks,16,"当前沙箱",check.Current);
-            CheckItem(checks,192,"系统 PowerShell",check.SystemTest);
-            CheckItem(checks,368,check.Preferred!=CommandState.NotRun?"优先使用 MXC":"MXC 沙箱",
+            CheckItem(checks,16,Lang.T("当前沙箱"),check.Current);
+            CheckItem(checks,192,Lang.T("系统 PowerShell"),check.SystemTest);
+            CheckItem(checks,368,check.Preferred!=CommandState.NotRun?Lang.T("优先使用 MXC"):Lang.T("MXC 沙箱"),
                 check.Preferred!=CommandState.NotRun?check.Preferred:check.Mxc);
             TextAt(this,check.Detail,24,149,528,43,UiTheme.BodyFont,UiTheme.Ink);
             string detail=repair?
-                "修复会备份配置、优先使用 MXC 并复测。可在「排查与修复」中恢复。\r\nMXC 的文件和网络隔离方式有所不同，仍受设备策略约束。":
-                "暂时无法自动修复。可以打开「排查与修复」继续检查。\r\n选择「仅切换中转」会保留当前沙箱偏好。";
+                Lang.T("修复会备份配置、优先使用 MXC 并复测。可在「排查与修复」中恢复。\r\nMXC 的文件和网络隔离方式有所不同，仍受设备策略约束。"):
+                Lang.T("暂时无法自动修复。可以打开「排查与修复」继续检查。\r\n选择「仅切换中转」会保留当前沙箱偏好。");
             var explanation=DialogControls.Card(this,22,193,534,71,UiTheme.Surface,12);
             TextAt(explanation,detail,14,6,506,59,UiTheme.BodyFont,UiTheme.Text);
             TextAt(this,running?
-                "切换会重启 Codex 并中断任务，必要时会结束残留进程。请先保存工作。":
-                "切换后将自动打开 Codex。请新建对话使用新配置。",24,273,530,36,
+                Lang.T("切换会重启 Codex 并中断任务，必要时会结束残留进程。请先保存工作。"):
+                Lang.T("切换后将自动打开 Codex。请新建对话使用新配置。"),24,273,530,36,
                 UiTheme.SmallFont,running?UiTheme.Warning:UiTheme.Muted);
 
-            DialogControls.ActionAt(this,cancel,"取消",22,321,94,40,0);
-            DialogControls.ActionAt(this,alternative,repair?"仅切换":"打开排查",269,321,111,40,0);
-            DialogControls.ActionAt(this,confirm,repair?"一键修复并切换":"仅切换中转",390,321,166,40,1);
+            DialogControls.ActionAt(this,cancel,Lang.T("取消"),22,321,94,40,0);
+            DialogControls.ActionAt(this,alternative,repair?Lang.T("仅切换"):Lang.T("打开排查"),269,321,111,40,0);
+            DialogControls.ActionAt(this,confirm,repair?Lang.T("一键修复并切换"):Lang.T("仅切换中转"),390,321,166,40,1);
             cancel.DialogResult=DialogResult.Cancel;
             alternative.Click+=delegate {selected=repair?RelayChoice.SwitchOnly:RelayChoice.Diagnostics;DialogResult=DialogResult.OK;};
             confirm.Click+=delegate {selected=repair?RelayChoice.Repair:RelayChoice.SwitchOnly;DialogResult=DialogResult.OK;};
@@ -87,12 +87,12 @@ namespace CodexLanSwitcher
         internal static RelayChoice Choose(Form owner,RelayHealth check,bool running)
         {
             if(check.Healthy) {
-                string message="本机命令检测通过。当前沙箱已成功运行 Get-Location。\r\n\r\n";
+                string message=Lang.T("本机命令检测通过。当前沙箱已成功运行 Get-Location。\r\n\r\n");
                 message+=running?
-                    "切换会中断正在进行的任务。请先保存工作，等任务完成。\r\n\r\n中转连接验证通过后，将关闭并重启 Codex。如果未能及时退出，切换器会结束其残留进程。":
-                    "中转连接验证通过后，将切换配置并自动打开 Codex。";
-                message+="\r\n\r\n请新建对话使用新配置，旧对话可能继续使用原连接。";
-                return SwitcherNotice.Ask(owner,"切换到局域网中转",message,"确认切换")?
+                    Lang.T("切换会中断正在进行的任务。请先保存工作，等任务完成。\r\n\r\n中转连接验证通过后，将关闭并重启 Codex。如果未能及时退出，切换器会结束其残留进程。"):
+                    Lang.T("中转连接验证通过后，将切换配置并自动打开 Codex。");
+                message+=Lang.T("\r\n\r\n请新建对话使用新配置，旧对话可能继续使用原连接。");
+                return SwitcherNotice.Ask(owner,Lang.T("切换到局域网中转"),message,Lang.T("确认切换"))?
                     RelayChoice.SwitchOnly:RelayChoice.Cancel;
             }
             using(var prompt=new RelayPrompt(check,running))

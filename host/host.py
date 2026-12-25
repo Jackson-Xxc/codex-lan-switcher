@@ -31,13 +31,65 @@ import gateway
 import winports
 from usage import server as stats
 
-VERSION = '2.8.1'
+VERSION = '2.8.2'
 CORE_SHA = '46a65b26f63b013087af8e00924fedf2c3e1cf3b909d133dbc7dd7996eabe1c8'
-PANEL_SHA = 'f2ca1f47e672b81add5b91103b2b59c757742f8ccec5010bb51e98e12b1eed65'
+PANEL_VERSION = '1.29.9'
+PANEL_SHA = '63930daf9177d0796772922d5192db6db75cada7b6415b529a4a21c0fb5e675a'
 DEFAULT_HOME = Path(os.environ['LOCALAPPDATA']) / 'CodexLanSwitcher' / 'Host'
 PYTHON = HERE / 'runtime/python.exe'
 CORE = HERE / 'core/cli-proxy-api.exe'
 PANEL = HERE / 'core/management.html'
+
+
+# Translate at the CLI boundary so a running instance can serve either console language.
+def language():
+    choice = os.environ.get('CODEX_LAN_LANGUAGE')
+    if choice in ('en', 'zh'):
+        return choice
+    try:
+        choice = (DEFAULT_HOME.parent / 'language.txt').read_text(encoding='utf-8-sig').strip()
+        if choice in ('en', 'zh'):
+            return choice
+    except (OSError, ValueError):
+        pass
+    return 'zh' if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3ff == 4 else 'en'
+
+
+ERRORS_EN = {
+    "组件缺失或校验失败，请重新解压完整主机包。": "Host files failed verification. Extract the complete host ZIP again.",
+    "主机包不完整，请先全部解压。": "Incomplete host package. Extract all files first.",
+    "端口冲突或无效。请为新实例指定两个不同的空闲端口（1024–65535）。": "Port invalid or already in use. Choose two different free ports between 1024 and 65535 for a new instance.",
+    "目标目录已存在且不属于本工具，未写入。请选择新的数据目录。": "The folder belongs to another application. No files changed. Select a new data folder.",
+    "实例信息损坏。请恢复原备份，工具不会覆盖密钥。": "Instance settings are damaged. Restore the original backup. Existing keys were left intact.",
+    "原配置缺失，请先恢复备份。": "The original configuration is missing. Restore a backup first.",
+    "既有实例保留原端口，请勿在启动时覆盖。": "Existing instances keep their ports. Do not override the ports at startup.",
+    "无法建立进程监管，未启动中转。请在普通 Windows 用户环境运行。": "Process supervision is unavailable. Run the host under a standard Windows user account.",
+    "后台没有及时响应，请稍后刷新。": "The service did not respond in time. Refresh shortly.",
+    "本实例端口已被占用，未修改或结束其他服务。": "A port is in use. No other services were changed or stopped.",
+    "中转程序已退出，请检查端口和本实例配置。": "Relay exited. Check the ports and instance settings.",
+    "本机管理接口未就绪，请检查端口、管理密码和配置。": "The local management API is not ready. Check the ports, admin key and configuration.",
+    "未知操作。": "Unknown action.",
+    "操作未完成。请检查所选私有地址、端口和目录权限。": "Action failed. Check your private IP address, ports and folder permissions.",
+    "主进程异常退出。请检查本实例配置后再启动。": "The core exited unexpectedly. Check the instance settings before starting again.",
+    "启动失败，请检查本地权限与完整性。": "Startup failed. Check local permissions and file integrity. ",
+    "启动超时，请确认组件完整并检查端口。": "Startup timed out. Check the package contents and ports.",
+    "请先启动主机。": "Start the host first.",
+    "主机未运行。": "Host is not running.",
+    "请先在主机上选择网卡并开启局域网。": "Select an adapter and enable LAN access on the host first.",
+    "请在本机选择一个不存在的 .json 文件。": "Choose a new local file name ending in .json.",
+    "主机未启动或正在退出，请稍后再试。": "The host has not started or is shutting down. Try again shortly.",
+    "仍在等待退出，请稍后再次检查状态。": "Shutdown is still in progress. Check the status again shortly.",
+    "操作失败，请检查安装包、实例配置和访问权限。": "Operation failed. Check the installation, instance settings and permissions. ",
+    "请选择当前主机的私有 IPv4 地址。": "Select a private IPv4 address on this host."
+}
+
+
+def localized_error(error):
+    if language() == 'en':
+        for prefix, translated in ERRORS_EN.items():
+            if error.startswith(prefix):
+                return translated + error[len(prefix):]
+    return error
 
 
 class UserError(Exception):
@@ -301,7 +353,8 @@ class Service:
             ips = gateway.addresses()
         except OSError:
             ips = []
-        return dict(ok=True, running=True, version=VERSION, relay=s['relay'], dashboard=s['dashboard'],
+        return dict(ok=True, running=True, version=VERSION, panel_version=PANEL_VERSION,
+                    relay=s['relay'], dashboard=s['dashboard'],
                     models=count, api=ready, usage=healthy, quota=s['quota'], addresses=ips,
                     lan=self.bridge.server_address[0] if self.bridge else '')
 
@@ -447,7 +500,7 @@ def main():
     cmd = args.command
     if cmd == 'check':
         check_bundle()
-        return dict(ok=True, version=VERSION, installed=(home/'private.json').is_file())
+        return dict(ok=True, version=VERSION, panel_version=PANEL_VERSION, installed=(home/'private.json').is_file())
     if cmd in ('start','_serve'):
         check_bundle()
         s = prepare(home, args.relay_port, args.stats_port)
@@ -497,6 +550,8 @@ if __name__ == '__main__':
         result = dict(ok=False,error=str(exc) if isinstance(exc,UserError) else
                       '操作失败，请检查安装包、实例配置和访问权限。' + type(exc).__name__)
     if result is not None:
+        if 'error' in result:
+            result['error'] = localized_error(result['error'])
         print(json.dumps(result, ensure_ascii=True),flush=True)
         sys.exit(0 if result['ok'] else 1)
 

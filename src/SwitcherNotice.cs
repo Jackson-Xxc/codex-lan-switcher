@@ -58,10 +58,10 @@ namespace CodexLanSwitcher
             card.Controls.Add(body);
             card.Controls.Add(body.Rail);
 
-            DialogControls.ActionAt(this,confirm,ask ? action : "知道了",386,h+112,140,37,1);
+            DialogControls.ActionAt(this,confirm,ask ? action : Lang.T("知道了"),386,h+112,140,37,1);
             confirm.DialogResult = DialogResult.OK;
             if(ask) {
-                DialogControls.ActionAt(this,cancel,"取消",272,h+112,104,37,0);
+                DialogControls.ActionAt(this,cancel,Lang.T("取消"),272,h+112,104,37,0);
                 cancel.DialogResult = DialogResult.Cancel;
                 // Closing or pressing Enter without selecting an action cannot commit a change.
                 CancelButton = cancel;

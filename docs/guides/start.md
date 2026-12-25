@@ -1,16 +1,23 @@
 # 从零搭建，或接入已有中转
 
-[返回首页](../../README.md) · [交互式教程](https://jackson-xxc.github.io/codex-lan-switcher/) · [发布包](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1) · [使用原理](architecture.md) · [排查与恢复](troubleshooting.md)
+[返回首页](../../README.md) · [English](../en/guides/start.md) · [交互式教程](https://jackson-xxc.github.io/codex-lan-switcher/) · [发布包](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2) · [使用原理](architecture.md) · [排查与恢复](troubleshooting.md)
 
 适用 Windows 10 / 11 x64，需要 .NET Framework 4.8。客户端需要已安装并能启动的 Codex 桌面版。命令检测主要针对 Microsoft Store 版。主机包内含运行环境，在主机上只做中转时无需安装 Codex。
 
 | 你要做的事 | 下载 | 打开 |
 | --- | --- | --- |
-| 连接到已有中转站 | [客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip) | `CodexLanSwitcher.exe` |
-| 搭建中转站、管理授权和查看用量 | [主机 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip) | `StartHost.exe` |
+| 连接到已有中转站 | [客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanClient-v2.8.2-win-x64.zip) | `CodexLanSwitcher.exe` |
+| 搭建中转站、管理授权和查看用量 | [主机 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/CodexLanHost-v2.8.2-win-x64.zip) | `StartHost.exe` |
 | 在同一台电脑测试两端 | 分别解压上面两个 ZIP | 先开主机，导出本机连接 |
 
 这是独立社区工具。请遵守上游服务的授权和使用条款，以及设备适用的管理策略。安装包没有附带模型账号、访问授权、额度或用户数据。
+
+## 切换语言
+
+- **切换器与主机控制台**　点右上角的 **English** 或 **简体中文**。第一次跟随 Windows 显示语言，中文系统默认中文，其他语言默认英文。两端共享下次启动所用的选择。当前的连接输入、账号和服务状态不会因切换语言而改变。
+- **用量统计**　从控制台打开时跟随控制台语言。也可在统计页右上角切换。直接访问时优先使用浏览器保存的选择，其次使用浏览器语言。
+- **CPAMC 管理面板**　用右上角的地球图标单独选择语言。无需更改中转或账号设置。
+- **安装脚本**　默认 `-Language Auto`。`-Language zh` 或 `-Language en` 只指定本次启动所用的语言。
 
 ## 让 Codex 帮忙
 
@@ -39,7 +46,7 @@
 
 1. 完整解压主机 ZIP，双击 **StartHost.exe**。首次启动生成随机凭据、单独的数据目录和空统计库。默认只监听回环地址。首次启动遇到端口占用时，程序会尝试其他端口，请以控制台显示的数字为准。
 2. 点击 **复制管理密码**，打开 **管理面板**，核对访问地址是本机中转端口，在「管理密钥」栏粘贴并登录 [CPAMC 仪表盘](../media/cpamc.png)。使用后清空剪贴板。不要把管理密码给客户端，不建议使用共享电脑或云同步剪贴板。
-3. 选择 **OAuth 登录 → Codex OAuth → 开始 Codex 登录**。由账号持有人在授权页面完成确认。若使用已有的兼容 API，可在「AI 提供商」配置有权使用的接口，确认它支持所需模型与 Responses 协议。
+3. 选择 **OAuth 登录 → Codex**，点击卡片右侧的 **＋**。由账号持有人在授权页面完成确认。若使用已有的兼容 API，可在「AI 提供商」配置有权使用的接口，确认它支持所需模型与 Responses 协议。
 4. 回到主机控制台点击 **刷新状态**。看到可用模型数量后再接入设备。空账号池也能打开用量统计。
 5. 点击 **用量统计** 查看采集状态。账号额度查询默认关闭。确实需要每 5 分钟查询账号额度时，点击 **开启额度查询** 并确认。查询依赖上游支持。
 
@@ -47,8 +54,10 @@
 
 | 入口 | 用途 |
 | --- | --- |
-| [管理面板 · CPAMC](../media/cpamc.png) | 查看请求成功率、模型数量和日志，配置提供商及账号授权。首次打开若显示「静候流量」，表示当前没有请求记录。 |
+| [管理面板 · CPAMC](../media/cpamc.png) | 查看请求成功率、模型数量和日志，配置提供商及账号授权。首次打开若显示「暂无请求」，表示当前没有请求记录。 |
 | [用量统计](../media/usage.png) | 按设备 IP、模型和日期查看 Token 用量与采集覆盖率，导出 CSV。 |
+
+管理面板由 Router-For.ME 的开源项目 [CLI Proxy API Management Center（CPAMC）](https://github.com/router-for-me/Cli-Proxy-API-Management-Center) 提供。当前内置 [v1.29.9](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9)。仪表盘上显示的 `v8.0.17` 是 CLIProxyAPI 的版本。面板版本可在主机控制台的「本机服务」区域或 `Host.cmd status` 的 `panel_version` 中查看。
 
 两个入口都在 `StartHost.exe` 中。客户端无需登录管理面板。下图为独立测试主机的授权页面。
 
@@ -67,12 +76,21 @@
 
 > 内置局域网入口使用 HTTP，传输未加密。限受控网络，勿映射到公网。网络不可信时请使用加密隧道或配置好 HTTPS 的中转地址。详见 [OWASP 传输层安全说明](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html)。
 
+## 升级主机与管理面板
+
+后续跟随 CPAMC 上游稳定版更新，通过兼容性验证后随新版主机包发布。已安装的主机不会自动替换面板。
+
+1. 从 [v2.8.2 发布页](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2) 下载主机包并核对校验值。解压到新目录，或用 `.\Install-CodexLan.ps1 -Role Host -StageOnly` 只准备文件。
+2. 旧服务运行时，打开新控制台仍会连到旧服务。等请求结束后，在旧控制台点 **停止主机**。仅关闭窗口不会停止服务。
+3. [私密备份主机数据](troubleshooting.md#备份更新和停用)。以同一 Windows 用户从新目录运行 `StartHost.exe`。默认实例沿用端口、配置、密钥、授权与用量记录。使用自定义数据目录的命令行实例需继续指定原来的 `--home`。
+4. 刷新状态，核对主机 `2.8.2`、面板 `1.29.9`、可用模型与统计状态。需要局域网时请重新选择可信网卡并开启。不要手动混用不同版本的程序文件。
+
 ## 可选的安装脚本
 
-从同一 [Release](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1) 获取 `Install-CodexLan.ps1` 和 `SHA256SUMS.txt`。下列命令假设当前目录就是下载目录。可将对应 ZIP 放在脚本旁边离线使用，否则脚本会从该版本发布页下载。先检查脚本内容，并核对哈希。
+从同一 [Release](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.2) 获取 `Install-CodexLan.ps1` 和 `SHA256SUMS.txt`。下列命令假设当前目录就是下载目录。可将对应 ZIP 放在脚本旁边离线使用，否则脚本会从该版本发布页下载。先检查脚本内容，并核对哈希。
 
 ```powershell
-$expected = '705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3'
+$expected = 'c8cf2f7e64b1263ac40f274c89516de554e619a5c98fb29b6cf277ca70488ad6'
 if ((Get-FileHash -LiteralPath .\Install-CodexLan.ps1).Hash -ne $expected) { throw '脚本校验失败' }
 Get-Content -LiteralPath .\Install-CodexLan.ps1
 ```
@@ -89,6 +107,9 @@ Get-Content -LiteralPath .\Install-CodexLan.ps1
 # 无界面启动本机主机，打印端口、采集状态和模型数量
 .\Install-CodexLan.ps1 -Role Host -NoGui
 
+# 指定本次启动为英文
+.\Install-CodexLan.ps1 -Role Client -Language en
+
 # 只安装，不启动
 .\Install-CodexLan.ps1 -Role Client -StageOnly
 
@@ -99,7 +120,7 @@ Get-Content -LiteralPath .\Install-CodexLan.ps1
 .\Install-CodexLan.ps1 -Role Client -NoGui -ConnectionFile .\codex-lan.json -Probe
 ```
 
-默认安装位置为 `%LOCALAPPDATA%\Programs\CodexLanSwitcher\2.8.1\Client` 或 `Host`。脚本会校验 ZIP 并比较现有目录，版本相同且内容完全一致时复用。目录里混有其他文件或内容不同会停下，可用 `-InstallRoot` 指定新的本地目录。连接文件请放在安装目录以外。
+默认安装位置为 `%LOCALAPPDATA%\Programs\CodexLanSwitcher\2.8.2\Client` 或 `Host`。脚本会校验 ZIP 并比较现有目录，版本相同且内容完全一致时复用。目录里混有其他文件或内容不同会停下，可用 `-InstallRoot` 指定新的本地目录。连接文件请放在安装目录以外。
 
 ## 主机命令
 

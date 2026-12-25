@@ -1,8 +1,12 @@
-﻿Codex LAN Host 2.8.1  ·  Windows x64
+﻿简体中文  /  English below
+
+Codex LAN Host 2.8.2  ·  Windows x64
+
+右上角可以切换中英文。CPAMC 使用面板自己的地球图标切换语言。
 
 01  完整解压，再双击 StartHost.exe。程序会创建本机实例并启动用量统计。
 02  点「复制管理密码」和「管理面板」，把密码粘贴到本机管理密钥栏。使用后清空剪贴板。
-03  在「OAuth 登录」页找到「Codex OAuth」，由本人完成授权。也可配置有权使用的兼容 API。
+03  在「OAuth 登录」页选择「Codex」，由本人完成授权。也可配置有权使用的兼容 API。
 04  返回主机界面刷新，确认可用模型。点击「用量统计」查看调用与 Token。
 05  同一台电脑使用时导出本机连接。给其他设备时，选择可信网卡，开启局域网，再导出局域网连接。
 06  连接 JSON 含客户端密钥。仅通过安全渠道交给获授权的设备，禁止公开上传。
@@ -12,7 +16,39 @@
 实例数据默认保存在 %LOCALAPPDATA%\CodexLanSwitcher\Host，包含敏感凭据。切勿把此目录发给别人。
 请保持中转绑定、端口、管理密码、访问密钥、认证目录与队列设置不变。
 
+管理面板采用 Router-For.ME 的开源项目 CLI Proxy API Management Center（CPAMC），本版内置 v1.29.9。
+原项目 https://github.com/router-for-me/Cli-Proxy-API-Management-Center
+面板将跟随上游稳定版更新，通过兼容性验证后随新版主机包发布。已安装的主机不会自动替换面板。
+从旧版升级时，等请求结束，点「停止主机」，再从新目录运行 StartHost.exe。仅关闭窗口不会停止旧服务。
+默认数据目录保留原有账号、密钥和用量记录。重新启动后如需局域网接入，请再次开启。
 命令行可运行 Host.cmd check、Host.cmd start、Host.cmd status、Host.cmd stop。
 图文手册 https://jackson-xxc.github.io/codex-lan-switcher/
 源码与版本 https://github.com/Jackson-Xxc/codex-lan-switcher
 上游程序及许可见 licenses 目录。本工具为独立社区项目，与 OpenAI 无隶属关系。
+
+──────────────────────────────────────────────────────
+
+Codex LAN Host 2.8.2  ·  Windows x64
+
+01  Extract the entire host ZIP. Open StartHost.exe to start the relay and usage collector on this PC.
+02  Click Copy admin key, open Admin panel and paste the key into Management Key. Clear the clipboard afterwards.
+03  In OAuth Login, select Codex and complete authorization yourself, or add an authorized API in AI Providers.
+04  Return to the console and click Refresh. Check the model count. Click Usage for requests and tokens.
+05  For this PC choose Export local file. For other authorized devices, select a trusted network adapter, enable LAN and export a LAN file.
+06  Each connection JSON contains a client key. Transfer it securely. Never upload it publicly.
+
+Switch languages at the top right. CPAMC has a separate globe menu.
+Closing the console leaves the service running. Click Stop host to stop it. After restarting Windows, open the host and enable LAN again as needed.
+Use unencrypted HTTP only on a trusted LAN. Do not expose it to the internet. Use an encrypted tunnel or an existing HTTPS endpoint on untrusted networks.
+The default data directory %LOCALAPPDATA%\CodexLanSwitcher\Host contains private credentials. Never share it.
+Keep the bind address, ports, admin key, access keys, authorization folder and usage queue settings unchanged.
+
+The admin panel uses Router-For.ME's open-source CLI Proxy API Management Center (CPAMC) v1.29.9.
+Upstream https://github.com/router-for-me/Cli-Proxy-API-Management-Center
+Codex LAN tracks stable CPAMC releases. Compatible versions ship in new host packages after testing. Running hosts do not update the panel silently.
+To upgrade, wait for active requests to finish, click Stop host, then run StartHost.exe from the new folder.
+Your default data folder retains accounts, keys and usage history. Re-enable LAN access if needed.
+CLI commands include Host.cmd check, Host.cmd start, Host.cmd status and Host.cmd stop.
+Guide https://jackson-xxc.github.io/codex-lan-switcher/en/
+Source and releases https://github.com/Jackson-Xxc/codex-lan-switcher
+See the licenses folder for third-party licenses. This community project is independent of OpenAI.

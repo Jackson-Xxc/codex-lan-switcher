@@ -30,7 +30,7 @@ class Scan {
         if(used+data.Length>256L*1024*1024){ Limited=true;return; }
         var known=Photos.FirstOrDefault(x=>x.Data.Length==data.Length && x.Data.SequenceEqual(data));
         if(known!=null) {
-            if(known.Origin=="预览" && source!="预览"){known.Origin=source;known.Time=time;}
+            if(known.Origin==Lang.T("预览") && source!=Lang.T("预览")){known.Origin=source;known.Time=time;}
             return;
         }
         Photos.Add(new Photo(data,time,source));
@@ -80,7 +80,7 @@ class Scan {
                 if(String.IsNullOrEmpty(url)) continue;
                 if(url.StartsWith("data:image/png;base64,",StringComparison.OrdinalIgnoreCase))url=url.Substring(22);
                 if(!url.StartsWith("iVBORw0KGgo",StringComparison.Ordinal)) continue;
-                try { Add(Convert.FromBase64String(url),t.LocalDateTime,"预览"); }
+                try { Add(Convert.FromBase64String(url),t.LocalDateTime,Lang.T("预览")); }
                 catch(Exception){Skipped++;}
             }
             return;
@@ -90,7 +90,7 @@ class Scan {
         string b=Field(p,"result")??Field(p,"image")??Field(Child(p,"image"),"base64");
         if(String.IsNullOrEmpty(b)) return;
         if(b.StartsWith("data:image/png;base64,",StringComparison.OrdinalIgnoreCase)) b=b.Substring(22);
-        Add(Convert.FromBase64String(b),t.LocalDateTime,"会话");
+        Add(Convert.FromBase64String(b),t.LocalDateTime,Lang.T("会话"));
     }
     List<FileInfo> Files(string root,string pattern,DateTime since) {
         var files=new List<FileInfo>();
@@ -115,7 +115,7 @@ class Scan {
             if(Limited) break;
             try {
                 if(f.Length>48*1024*1024){Skipped++;continue;}
-                Add(File.ReadAllBytes(f.FullName),f.LastWriteTime,"原图");
+                Add(File.ReadAllBytes(f.FullName),f.LastWriteTime,Lang.T("原图"));
             } catch(Exception){ Skipped++; }
         }
         foreach(var f in Files(Path.Combine(home,"sessions"),"rollout-*.jsonl",since)) {

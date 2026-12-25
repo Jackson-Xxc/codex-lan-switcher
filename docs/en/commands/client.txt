@@ -1,0 +1,11 @@
+Set up the Codex LAN client on this Windows x64 PC. I only need the switcher.
+
+Check that Codex desktop is installed and look for an existing switcher. Preserve my personal account, models, sessions and unsaved work.
+
+Use the v2.8.2 installer from https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.2/Install-CodexLan.ps1 only. Verify its SHA-256 against c8cf2f7e64b1263ac40f274c89516de554e619a5c98fb29b6cf277ca70488ad6 and review the script before running it. The script verifies the ZIP. Stop on a mismatch and respect system policy.
+
+Prepare the client with -Role Client -NoGui -Language en. If I supply a trusted local JSON path, pass it to -ConnectionFile for offline validation. Only use -Probe after I confirm the target host. Never ask for, upload or print file contents, passwords or keys.
+
+Open the verified CodexLanSwitcher.exe. If I supplied a file, prefill the form with --connect and the file path. Otherwise let me enter a relay URL ending in /v1 and the client key in the switcher. Do not switch modes, close Codex, change the sandbox or run inference.
+
+Report what passed. Remind me to save my work, verify the address and click Use LAN relay. The switch restarts Codex.

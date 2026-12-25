@@ -3,7 +3,17 @@
 const select = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
 const commands = JSON.parse(select('#commands').textContent);
-const shots = {
+const en = document.documentElement.lang === 'en';
+const languageLink = select('.language');
+const pageTarget = new URL(languageLink.href);
+const choose = (zh, english) => en ? english : zh;
+const shots = en ? {
+  switcher:'Switcher with connection settings, account options and diagnostics',
+  host:'Host console with sample addresses and model counts',
+  cpamc:'CPAMC admin panel on a new host with no accounts or traffic',
+  usage:'Usage dashboard with simulated requests and devices',
+  repair:'Repair options for a simulated Windows error 1920'
+} : {
   switcher:'切换器首页，展示地址导入、模式切换和排查入口',
   host:'主机控制台的演示状态，地址与数量均为示例',
   cpamc:'CPAMC 管理面板，新建主机的仪表盘，尚无账号和请求',
@@ -18,14 +28,28 @@ const copyButton = select('#copy-btn');
 let current = 'client';
 let reset;
 
+// Carry only the selected role, screenshot and a known page section across languages.
+function updateLanguageLink() {
+  const target = new URL(pageTarget);
+  const view = display.dataset.id;
+  if (current === 'host' || location.search.includes('role=')) target.searchParams.set('role',current);
+  if (view && (view !== (current === 'host' ? 'host' : 'switcher') || location.search.includes('view='))) {
+    target.searchParams.set('view',view);
+  }
+  if (['#main','#setup','#usage','#how','#help'].includes(location.hash)) target.hash = location.hash;
+  languageLink.href = target.href;
+}
+window.addEventListener('hashchange',updateLanguageLink);
+
 function switchView(id) {
   if (!Object.hasOwn(shots,id)) return;
   all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
-  display.src = 'media/' + id + '.png';
+  display.src = (en ? '../media/' : 'media/') + id + (en ? '-en' : '') + '.png?v=282';
   display.dataset.id = id;
   display.alt = shots[id];
   display.parentElement.href = display.src;
-  display.parentElement.setAttribute('aria-label','放大查看'+shots[id]);
+  display.parentElement.setAttribute('aria-label',choose('放大查看','Enlarge screenshot of ')+shots[id]);
+  updateLanguageLink();
 }
 
 function chooseRole(id) {
@@ -33,20 +57,22 @@ function chooseRole(id) {
   const client = id==='client';
   all('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===id)));
   all('[data-panel]').forEach(el=>el.hidden=el.dataset.panel!==id);
-  select('#prompt-name').textContent=client?'客户端配置指令':'主机部署指令';
+  select('#prompt-name').textContent=client ? choose('客户端配置指令','Client setup prompt') : choose('主机部署指令','Host setup prompt');
   select('#preview').textContent=commands[id].split('\n')[0];
   select('#scope').textContent=client?
-    '检查已有安装，校验客户端并打开切换器。可导入文件或手动填写，确认前不会切换账号。':
-    '检查端口，校验主机包并启动本机服务。核对统计状态，保留现有实例。账号授权和网卡选择由你完成。';
+    choose('检查已有安装，校验客户端并打开切换器。可导入文件或手动填写，确认前不会切换账号。',
+           'Codex checks existing installs, verifies the client and opens the switcher. You can import a file or type in your details before switching.') :
+    choose('校验主机包，检查端口和统计状态。如果旧版正在运行，只准备新包。账号授权和网卡选择由你完成。',
+           'Codex checks ports, verifies the host package and checks usage collection. If an older host is running, it only stages the new version. You handle sign-in and select the network.');
   resetButton();
   switchView(client?'switcher':'host');
 }
 
 function resetButton() {
   clearTimeout(reset);
-  copyButton.querySelector('span').textContent=current==='client'?'复制客户端指令':'复制主机指令';
+  copyButton.querySelector('span').textContent=current==='client' ? choose('复制客户端指令','Copy client prompt') : choose('复制主机指令','Copy host prompt');
   copyButton.querySelector('use').setAttribute('href','#copy');
-  select('#result').textContent='粘贴到 Codex 对话';
+  select('#result').textContent=choose('粘贴到 Codex 对话','Paste into Codex');
   select('#full-result').textContent='';
 }
 
@@ -64,17 +90,18 @@ async function copyCommand() {
     if (!navigator.clipboard?.writeText)throw new Error('manual copy');
     await navigator.clipboard.writeText(commands[requested]);
     if(requested!==current)return;
-    copyButton.querySelector('span').textContent='已复制完整指令';
+    copyButton.querySelector('span').textContent=choose('已复制完整指令','Prompt copied');
     copyButton.querySelector('use').setAttribute('href','#ok');
-    select('#result').textContent='请到目标电脑粘贴';
-    select('#full-result').textContent='已复制';
+    select('#result').textContent=choose('请到目标电脑粘贴','Paste on the target PC');
+    select('#full-result').textContent=choose('已复制','Copied');
     clearTimeout(reset);
     reset=setTimeout(resetButton,3600);
   } catch {
+    if(requested!==current)return;
     showReader();
     textarea.focus();
     textarea.select();
-    select('#full-result').textContent='已选中全文，请手动复制';
+    select('#full-result').textContent=choose('已选中全文，请手动复制','Text selected. Copy it manually.');
   }
 }
 

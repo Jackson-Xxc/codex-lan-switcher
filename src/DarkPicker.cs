@@ -124,7 +124,7 @@ namespace CodexLanSwitcher
                 if(sessions){
                     var row=(SessionChoice)Items[i];
                     Label(g,row.Start,new Rectangle(19,y,148,pitch-2),Font,ink);
-                    Label(g,"更新 "+row.Modified.ToString("MM-dd HH:mm:ss"),new Rectangle(171,y,149,pitch-2),Font,active?UiTheme.Ink:UiTheme.Muted);
+                    Label(g,Lang.T("更新 ")+row.Modified.ToString("MM-dd HH:mm:ss"),new Rectangle(171,y,149,pitch-2),Font,active?UiTheme.Ink:UiTheme.Muted);
                     Label(g,row.FileSize,new Rectangle(w-80,y,74,pitch-2),Font,UiTheme.Muted,true);
                 }else{
                     var pic=(Photo)Items[i];
@@ -160,7 +160,7 @@ namespace CodexLanSwitcher
             Font=UiTheme.BodyFont;BackColor=UiTheme.Surface;ForeColor=UiTheme.Ink;
             Cursor=Cursors.Hand;TabStop=true;AccessibleRole=AccessibleRole.ComboBox;
             SetStyle(ControlStyles.OptimizedDoubleBuffer|ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint,true);
-            rows.Visible=false;rows.TabStop=false;rows.AccessibleName="最近更新的会话列表";
+            rows.Visible=false;rows.TabStop=false;rows.AccessibleName=Lang.T("最近更新的会话列表");
             rows.Committed+=delegate{int n=rows.SelectedIndex;HidePopup(true);SelectedIndex=n;};
             rows.Dismissed+=delegate{HidePopup(true);};
         }
@@ -223,10 +223,10 @@ namespace CodexLanSwitcher
                 g.FillPath(fill,path);g.DrawPath(edge,path);
             }
             var entry=SelectedItem as SessionChoice;
-            if(entry==null)DarkRows.Label(g,"暂无会话",new Rectangle(14,0,Width-48,Height),Font,UiTheme.Muted);
+            if(entry==null)DarkRows.Label(g,Lang.T("暂无会话"),new Rectangle(14,0,Width-48,Height),Font,UiTheme.Muted);
             else{
                 DarkRows.Label(g,entry.Start,new Rectangle(14,0,147,Height),Font,Enabled?UiTheme.Ink:UiTheme.Muted);
-                DarkRows.Label(g,"更新 "+entry.Modified.ToString("MM-dd HH:mm"),new Rectangle(164,0,134,Height),Font,UiTheme.Muted);
+                DarkRows.Label(g,Lang.T("更新 ")+entry.Modified.ToString("MM-dd HH:mm"),new Rectangle(164,0,134,Height),Font,UiTheme.Muted);
                 DarkRows.Label(g,entry.FileSize,new Rectangle(301,0,Width-345,Height),Font,UiTheme.Muted,true);
             }
             int x=Width-22,y=Height/2;

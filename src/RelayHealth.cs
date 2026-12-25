@@ -130,12 +130,12 @@ namespace CodexLanSwitcher
                 int result=RunProcess(cli,args,dir,home,5500,out stdout,out stderr);
                 if(result==0)return null;
                 if(Regex.IsMatch(stderr,@"(?i)model_catalog_json|model catalog"))
-                    return "当前 Codex 无法读取中转站提供的模型列表。请让中转站管理员检查目录格式。";
-                if(result==Int32.MinValue)return "模型列表检查超时，请稍后重试。";
+                    return Lang.T("当前 Codex 无法读取中转站提供的模型列表。请让中转站管理员检查目录格式。");
+                if(result==Int32.MinValue)return Lang.T("模型列表检查超时，请稍后重试。");
                 if(Regex.IsMatch(stderr,@"(?i)failed to load configuration|config\.toml"))
-                    return "当前 Codex 无法加载配置，请先在「排查与修复」中检查。";
+                    return Lang.T("当前 Codex 无法加载配置，请先在「排查与修复」中检查。");
                 return null; // Some older clients do not implement features list.
-            } catch {return "无法在本机检查模型列表，请核对临时目录的写入权限后重试。";}
+            } catch {return Lang.T("无法在本机检查模型列表，请核对临时目录的写入权限后重试。");}
             finally {
                 if(file!=null)try{File.Delete(file);}catch{}
                 if(scratch!=null)try{Directory.Delete(scratch,false);}catch{}
@@ -187,7 +187,7 @@ namespace CodexLanSwitcher
             var info=new FileInfo(path);
             if(!info.Exists)return null;
             if(info.Length>32L*1024*1024 || (info.Attributes & FileAttributes.ReparsePoint)!=0)
-                throw new IOException("无法安全备份切换目标文件。");
+                throw new IOException(Lang.T("无法安全备份切换目标文件。"));
             return File.ReadAllBytes(path);
         }
 
@@ -205,7 +205,7 @@ namespace CodexLanSwitcher
                     using(var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
                         stream.Write(newData,0,newData.Length);
                 }
-                if(!Matches(oldData))throw new IOException("切换目标已被修改，已停止覆盖。");
+                if(!Matches(oldData))throw new IOException(Lang.T("切换目标已被修改，已停止覆盖。"));
                 if(newData==null)File.Delete(path);
                 else if(oldData==null)File.Move(temp,path);
                 else File.Replace(temp,path,null);
@@ -216,7 +216,7 @@ namespace CodexLanSwitcher
         {
             Replace(before,expected);
             Applied=true;
-            if(!Matches(expected))throw new IOException("切换文件回读核验失败。");
+            if(!Matches(expected))throw new IOException(Lang.T("切换文件回读核验失败。"));
         }
 
         internal bool Restore()
@@ -245,69 +245,69 @@ namespace CodexLanSwitcher
         {
             byte[] config;
             try { config=MxcSetting.ConfigForCheck(home); }
-            catch { return new RelayHealth(home,null){Blocked=true, Detail="无法安全读取当前配置，请核对 Codex 主目录和文件权限。"}; }
+            catch { return new RelayHealth(home,null){Blocked=true, Detail=Lang.T("无法安全读取当前配置，请核对 Codex 主目录和文件权限。")}; }
             var check=new RelayHealth(home,config);
             try {
                 var text=config==null?"":new UTF8Encoding(false,true).GetString(config).TrimStart('\uFEFF');
                 var tools=TomlEditor.GetTableBody(text,"mcp_servers.lan_images");
                 if(tools.Count>0 && !tools.Contains("# managed by CodexLanSwitcher LAN images")) {
                     check.Blocked=true;
-                    check.Detail="已有其他来源的 lan_images 工具。请先核对同名配置，切换器不会覆盖它。";
+                    check.Detail=Lang.T("已有其他来源的 lan_images 工具。请先核对同名配置，切换器不会覆盖它。");
                     return check;
                 }
             } catch {
-                check.Blocked=true; check.Detail="无法解析当前配置，请核对 config.toml。"; return check;
+                check.Blocked=true; check.Detail=Lang.T("无法解析当前配置，请核对 config.toml。"); return check;
             }
 
             try {
-                stage("正在检查当前沙箱的命令启动能力…");
+                stage(Lang.T("正在检查当前沙箱的命令启动能力…"));
                 check.Current=test(ProbeKind.Current);
                 if(check.Current==CommandState.Passed) {
-                    check.Detail="本机命令检测通过。"; return check;
+                    check.Detail=Lang.T("本机命令检测通过。"); return check;
                 }
                 if(check.Current!=CommandState.Launch1920) {
                     check.Detail=Explain(check.Current); return check;
                 }
                 if(!MxcSetting.Active(home)) {
-                    check.Detail="只能修复当前用户正在使用的本地 Codex 配置。"; return check;
+                    check.Detail=Lang.T("只能修复当前用户正在使用的本地 Codex 配置。"); return check;
                 }
                 if(!MxcSetting.CanAddPreference(config)) {
-                    check.Detail="当前配置已优先使用 MXC，无法通过重复设置解决。"; return check;
+                    check.Detail=Lang.T("当前配置已优先使用 MXC，无法通过重复设置解决。"); return check;
                 }
-                stage("发现 Windows 1920，正在对照系统 PowerShell…");
+                stage(Lang.T("发现 Windows 1920，正在对照系统 PowerShell…"));
                 check.SystemTest=test(ProbeKind.System);
                 if(check.SystemTest!=CommandState.Passed) {
-                    check.Detail="系统 PowerShell 也没有通过测试，请先检查 Windows 命令环境。"; return check;
+                    check.Detail=Lang.T("系统 PowerShell 也没有通过测试，请先检查 Windows 命令环境。"); return check;
                 }
-                stage("正在验证 MXC 沙箱…");
+                stage(Lang.T("正在验证 MXC 沙箱…"));
                 check.Mxc=test(ProbeKind.Mxc);
                 if(check.Mxc!=CommandState.Passed) {
-                    check.Detail="MXC 未通过测试，无法自动更改沙箱偏好。"; return check;
+                    check.Detail=Lang.T("MXC 未通过测试，无法自动更改沙箱偏好。"); return check;
                 }
-                stage("正在验证临时启用 MXC 后的命令…");
+                stage(Lang.T("正在验证临时启用 MXC 后的命令…"));
                 check.Preferred=test(ProbeKind.Preferred);
                 if(check.Preferred!=CommandState.Passed) {
-                    check.Detail="MXC 可运行，但临时启用 prefer_mxc 后未通过复测。"; return check;
+                    check.Detail=Lang.T("MXC 可运行，但临时启用 prefer_mxc 后未通过复测。"); return check;
                 }
                 if(!check.Unchanged()) {
-                    check.Blocked=true; check.Detail="检测期间配置发生变化，请重新点击「使用局域网中转」。"; return check;
+                    check.Blocked=true; check.Detail=Lang.T("检测期间配置发生变化，请重新点击「使用局域网中转」。"); return check;
                 }
                 check.CanRepair=true;
-                check.Detail="当前沙箱无法启动命令。临时优先使用 MXC 后，Get-Location 已通过。";
+                check.Detail=Lang.T("当前沙箱无法启动命令。临时优先使用 MXC 后，Get-Location 已通过。");
             } catch(InvalidOperationException) {
-                check.Detail="配置格式不适合自动修改 MXC 偏好。请在「排查与修复」中检查。";
-            } catch {check.Detail="自动检测未完成，可在「排查与修复」中单独测试。";}
+                check.Detail=Lang.T("配置格式不适合自动修改 MXC 偏好。请在「排查与修复」中检查。");
+            } catch {check.Detail=Lang.T("自动检测未完成，可在「排查与修复」中单独测试。");}
             return check;
         }
 
         static string Explain(CommandState state)
         {
             switch(state) {
-                case CommandState.Timeout:return "当前沙箱测试超时，未能确认命令能否启动。";
-                case CommandState.NotInstalled:return "未找到受支持的商店版 Codex。可打开 Codex 后再试。";
-                case CommandState.Policy:return "管理策略限制了这次测试，请联系设备管理员。";
-                case CommandState.Unsupported:return "本机 Codex 不支持当前测试方式。";
-                default:return "当前沙箱未通过命令测试，未确认是 Windows 1920。";
+                case CommandState.Timeout:return Lang.T("当前沙箱测试超时，未能确认命令能否启动。");
+                case CommandState.NotInstalled:return Lang.T("未找到受支持的商店版 Codex。可打开 Codex 后再试。");
+                case CommandState.Policy:return Lang.T("管理策略限制了这次测试，请联系设备管理员。");
+                case CommandState.Unsupported:return Lang.T("本机 Codex 不支持当前测试方式。");
+                default:return Lang.T("当前沙箱未通过命令测试，未确认是 Windows 1920。");
             }
         }
 
@@ -320,14 +320,14 @@ namespace CodexLanSwitcher
         }
         internal void RequireUnchanged(bool repair)
         {
-            if(Blocked || (repair && !CanRepair)) throw new InvalidOperationException("未通过自动修复检查。");
-            if(!Unchanged())throw new InvalidOperationException("配置有新改动，已停止切换，请重新检测。");
+            if(Blocked || (repair && !CanRepair)) throw new InvalidOperationException(Lang.T("未通过自动修复检查。"));
+            if(!Unchanged())throw new InvalidOperationException(Lang.T("配置有新改动，已停止切换，请重新检测。"));
         }
         internal void RecordWrite(string expected)
         {
             Written=true;
             confirmed=new UTF8Encoding(false,true).GetBytes(expected);
-            if(!MatchesWritten())throw new IOException("配置写入后回读不一致，请核对当前配置和备份。");
+            if(!MatchesWritten())throw new IOException(Lang.T("配置写入后回读不一致，请核对当前配置和备份。"));
         }
         internal bool MatchesWritten()
         {
@@ -339,18 +339,18 @@ namespace CodexLanSwitcher
         }
         internal string VerifyRepair(Func<ProbeKind,CommandState> probe)
         {
-            if(!CanRepair||!MatchesWritten())return "配置已变化，未能确认修复。请打开「排查与修复」检查。";
+            if(!CanRepair||!MatchesWritten())return Lang.T("配置已变化，未能确认修复。请打开「排查与修复」检查。");
             bool passed=false;
             try {passed=probe(ProbeKind.Current)==CommandState.Passed;}catch{}
-            if(!MatchesWritten())return "复测期间配置已变化，已保留新改动。请打开「排查与修复」检查。";
+            if(!MatchesWritten())return Lang.T("复测期间配置已变化，已保留新改动。请打开「排查与修复」检查。");
             if(passed && MxcSetting.CanUndo(home))return null;
-            return UndoRepair("MXC 设置复测未通过");
+            return UndoRepair(Lang.T("MXC 设置复测未通过"));
         }
         internal string UndoRepair(string reason)
         {
             if(MatchesWritten() && MxcSetting.RestoreMatching(home,confirmed))
-                return reason+"，已撤销本次 MXC 更改。可在「排查与修复」中查看详情。";
-            return reason+"，未能安全撤销。请核对当前配置和 MXC 备份。";
+                return reason+Lang.T("，已撤销本次 MXC 更改。可在「排查与修复」中查看详情。");
+            return reason+Lang.T("，未能安全撤销。请核对当前配置和 MXC 备份。");
         }
     }
 }

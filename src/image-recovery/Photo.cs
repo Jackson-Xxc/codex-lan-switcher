@@ -61,14 +61,14 @@ class Photo {
             f.Write(Data,0,Data.Length);
         }
         try {
-            if(!File.ReadAllBytes(temp).SequenceEqual(Data)) throw new IOException("写入后校验失败");
+            if(!File.ReadAllBytes(temp).SequenceEqual(Data)) throw new IOException(Lang.T("写入后校验失败"));
             for(int i=0;i<1000;i++){
                 string path=stem+(i==0?"":"_"+i)+".png";
                 if(File.Exists(path)) continue;
                 File.Move(temp,path);
                 return path;
             }
-            throw new IOException("同名文件过多，请换一个文件夹");
+            throw new IOException(Lang.T("同名文件过多，请换一个文件夹"));
         } finally { if(File.Exists(temp)) File.Delete(temp); }
     }
 }

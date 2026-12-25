@@ -14,12 +14,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Xml;
 
-[assembly: AssemblyTitle("Codex 局域网中转切换器")]
-[assembly: AssemblyDescription("切换中转时自动检测 Windows 命令，按需修复 1920，支持 PNG 找回")]
+[assembly: AssemblyTitle("Codex LAN Switcher")]
+[assembly: AssemblyDescription("Test Windows commands, repair error 1920 and recover PNG files")]
 [assembly: AssemblyCompany("Community Tool")]
 [assembly: AssemblyProduct("Codex LAN Switcher")]
-[assembly: AssemblyVersion("2.8.1.0")]
-[assembly: AssemblyFileVersion("2.8.1.0")]
+[assembly: AssemblyVersion("2.8.2.0")]
+[assembly: AssemblyFileVersion("2.8.2.0")]
 
 namespace CodexLanSwitcher
 {
@@ -40,7 +40,7 @@ namespace CodexLanSwitcher
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs e)
             {
-                MessageBox.Show("发生未处理错误：\r\n" + SafeMessage(e.Exception), "Codex 中转切换器",
+                MessageBox.Show(Lang.T("发生未处理错误：\r\n") + SafeMessage(e.Exception), Lang.T("Codex 中转切换器"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             Application.Run(new MainForm { InitialConnection=args.Length==2?args[1]:null });
@@ -146,9 +146,9 @@ namespace CodexLanSwitcher
         {
             if (exception == null)
             {
-                return "未知错误";
+                return Lang.T("未知错误");
             }
-            return Regex.Replace(exception.Message, @"(?i)Bearer\s+[^\s,;]+|(?<![a-zA-Z0-9])[a-f0-9]{64}(?![a-zA-Z0-9])", "[已隐藏]");
+            return Regex.Replace(exception.Message, @"(?i)Bearer\s+[^\s,;]+|(?<![a-zA-Z0-9])[a-f0-9]{64}(?![a-zA-Z0-9])", Lang.T("[已隐藏]"));
         }
     }
 
@@ -171,6 +171,7 @@ namespace CodexLanSwitcher
         private readonly Label syncLabel;
         private readonly DarkLogScrollBar logScrollBar;
         private bool keyVisible;
+        private readonly PillButton languageButton;
 
         internal MainForm() : this(null) { }
 
@@ -184,7 +185,7 @@ namespace CodexLanSwitcher
             };
 
             SuspendLayout();
-            Text = "Codex 局域网中转切换器";
+            Text = Lang.T("Codex 局域网中转切换器");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(780, 696);
             BackColor = UiTheme.Canvas;
@@ -213,11 +214,11 @@ namespace CodexLanSwitcher
             logo.Image = AssetLoader.LoadPng("CodexLanSwitcher.AppIcon.png");
             Controls.Add(logo);
 
-            Label title = NewLabel("Codex 局域网中转切换器", UiTheme.TitleFont, UiTheme.Ink);
+            Label title = NewLabel(Lang.T("Codex 局域网中转切换器"), UiTheme.TitleFont, UiTheme.Ink);
             title.Location = new Point(100, 30);
             Controls.Add(title);
 
-            Label description = NewLabel("切换中转时自动检测 Windows 命令，支持一键修复", UiTheme.SmallFont, UiTheme.Muted);
+            Label description = NewLabel(Lang.T("切换中转时自动检测 Windows 命令，支持一键修复"), UiTheme.SmallFont, UiTheme.Muted);
             description.Location = new Point(102, 65);
             Controls.Add(description);
 
@@ -228,15 +229,20 @@ namespace CodexLanSwitcher
 
             SvgWindowButton minimizeButton = CreateWindowButton(
                 "CodexLanSwitcher.WindowMinimize.svg", new Point(696, 5), false);
-            minimizeButton.AccessibleName = "最小化";
+            minimizeButton.AccessibleName = Lang.T("最小化");
             minimizeButton.Click += delegate { WindowState = FormWindowState.Minimized; };
             Controls.Add(minimizeButton);
 
             SvgWindowButton closeButton = CreateWindowButton(
                 "CodexLanSwitcher.WindowClose.svg", new Point(738, 5), true);
-            closeButton.AccessibleName = "关闭";
+            closeButton.AccessibleName = Lang.T("关闭");
             closeButton.Click += delegate { Close(); };
             Controls.Add(closeButton);
+            languageButton = LanguageSwitch.Attach(this, delegate {
+                bool pending = syncLabel.Text == Lang.T("已导入，等待确认");
+                RefreshStatus(true);
+                if (pending) ShowImportedDetails();
+            });
 
             RoundedPanel settings = new RoundedPanel();
             settings.Location = new Point(32, 100);
@@ -250,11 +256,11 @@ namespace CodexLanSwitcher
             eyebrow.Location = new Point(22, 18);
             settings.Controls.Add(eyebrow);
 
-            Label settingsTitle = NewLabel("连接设置", UiTheme.SectionFont, UiTheme.Ink);
+            Label settingsTitle = NewLabel(Lang.T("连接设置"), UiTheme.SectionFont, UiTheme.Ink);
             settingsTitle.Location = new Point(21, 37);
             settings.Controls.Add(settingsTitle);
 
-            Label baseUrlLabel = NewLabel("中转地址", UiTheme.LabelFont, UiTheme.Ink);
+            Label baseUrlLabel = NewLabel(Lang.T("中转地址"), UiTheme.LabelFont, UiTheme.Ink);
             baseUrlLabel.Location = new Point(24, 75);
             settings.Controls.Add(baseUrlLabel);
 
@@ -268,12 +274,12 @@ namespace CodexLanSwitcher
             baseUrlHost.Controls.Add(baseUrlBox);
             CenterInputVertically(baseUrlBox, baseUrlHost);
 
-            Label keyLabel = NewLabel("中转密钥", UiTheme.LabelFont, UiTheme.Ink);
+            Label keyLabel = NewLabel(Lang.T("中转密钥"), UiTheme.LabelFont, UiTheme.Ink);
             keyLabel.Location = new Point(24, 151);
             settings.Controls.Add(keyLabel);
 
-            Label keyHint = NewLabel("已保存时可留空", UiTheme.TinyFont, UiTheme.Faint);
-            keyHint.Location = new Point(92, 153);
+            Label keyHint = NewLabel(Lang.T("已保存时可留空"), UiTheme.TinyFont, UiTheme.Faint);
+            keyHint.Location = new Point(110, 153);
             settings.Controls.Add(keyHint);
 
             RoundedPanel keyHost = CreateInputHost(new Point(22, 175), new Size(568, 42));
@@ -287,7 +293,7 @@ namespace CodexLanSwitcher
             CenterInputVertically(keyBox, keyHost);
 
             showKeyButton = new PillButton();
-            showKeyButton.Text = "显示";
+            showKeyButton.Text = Lang.T("显示");
             showKeyButton.Location = new Point(604, 175);
             showKeyButton.Size = new Size(90, 42);
             showKeyButton.NormalBackColor = UiTheme.Soft;
@@ -303,27 +309,27 @@ namespace CodexLanSwitcher
             {
                 keyVisible = !keyVisible;
                 keyBox.UseSystemPasswordChar = !keyVisible;
-                showKeyButton.Text = keyVisible ? "隐藏" : "显示";
+                showKeyButton.Text = keyVisible ? Lang.T("隐藏") : Lang.T("显示");
             };
             settings.Controls.Add(showKeyButton);
             AddImport(settings);
 
-            relayButton = CreateActionButton("使用局域网中转", new Point(32, 358), new Size(228, 48),
+            relayButton = CreateActionButton(Lang.T("使用局域网中转"), new Point(32, 358), new Size(228, 48),
                 UiTheme.Blue, Color.FromArgb(78, 142, 255), Color.White, Color.Transparent);
             relayButton.TabIndex = 3;
             relayButton.Click += RelayButtonClick;
             Controls.Add(relayButton);
 
-            accountButton = CreateActionButton("切换至个人账号", new Point(276, 358), new Size(228, 48),
+            accountButton = CreateActionButton(Lang.T("切换至个人账号"), new Point(276, 358), new Size(228, 48),
                 UiTheme.Secondary, UiTheme.SecondaryHover, Color.White, Color.Transparent);
             accountButton.TabIndex = 4;
             accountButton.Click += AccountButtonClick;
             Controls.Add(accountButton);
 
-            diagnosticsButton = CreateActionButton("排查与修复", new Point(520, 358), new Size(228, 48),
+            diagnosticsButton = CreateActionButton(Lang.T("排查与修复"), new Point(520, 358), new Size(228, 48),
                 UiTheme.GreenSoft, Color.FromArgb(22, 71, 60), UiTheme.GreenInk, Color.FromArgb(32, 85, 72));
             diagnosticsButton.Name = "diagnosticsButton";
-            diagnosticsButton.AccessibleDescription = "排查 Windows 1920、测试 MXC 沙箱、找回会话里的 PNG";
+            diagnosticsButton.AccessibleDescription = Lang.T("排查 Windows 1920、测试 MXC 沙箱、找回会话里的 PNG");
             diagnosticsButton.TabIndex = 5;
             diagnosticsButton.Click += OpenDiagnostics;
             Controls.Add(diagnosticsButton);
@@ -336,18 +342,18 @@ namespace CodexLanSwitcher
             statusCard.Radius = 18;
             Controls.Add(statusCard);
 
-            Label statusTitle = NewLabel("当前状态", UiTheme.SectionFont, UiTheme.Ink);
+            Label statusTitle = NewLabel(Lang.T("当前状态"), UiTheme.SectionFont, UiTheme.Ink);
             statusTitle.Location = new Point(22, 17);
             statusCard.Controls.Add(statusTitle);
 
-            syncLabel = NewLabel("刚刚刷新", UiTheme.TinyFont, UiTheme.Faint);
+            syncLabel = NewLabel(Lang.T("刚刚刷新"), UiTheme.TinyFont, UiTheme.Faint);
             syncLabel.AutoSize = false;
             syncLabel.TextAlign = ContentAlignment.MiddleRight;
             syncLabel.Location = new Point(415, 18);
             syncLabel.Size = new Size(168, 22);
             statusCard.Controls.Add(syncLabel);
 
-            refreshButton = CreateActionButton("刷新状态", new Point(596, 12), new Size(98, 34),
+            refreshButton = CreateActionButton(Lang.T("刷新状态"), new Point(596, 12), new Size(98, 34),
                 UiTheme.Soft, UiTheme.SoftHover, UiTheme.Ink, Color.Transparent);
             refreshButton.Radius = 10;
             refreshButton.Font = UiTheme.LabelFont;
@@ -367,12 +373,12 @@ namespace CodexLanSwitcher
             busySpinner.Visible = false;
             statusCard.Controls.Add(busySpinner);
 
-            busyLabel = NewLabel("正在连接并验证中转站…", UiTheme.SmallFont, UiTheme.Blue);
+            busyLabel = NewLabel(Lang.T("正在连接并验证中转站…"), UiTheme.SmallFont, UiTheme.Blue);
             busyLabel.Location = new Point(48, 50);
             busyLabel.Visible = false;
             statusCard.Controls.Add(busyLabel);
 
-            codexStateLabel = NewLabel("正在检测 Codex…", UiTheme.SmallFont, UiTheme.Faint);
+            codexStateLabel = NewLabel(Lang.T("正在检测 Codex…"), UiTheme.SmallFont, UiTheme.Faint);
             codexStateLabel.Location = new Point(22, 50);
             statusCard.Controls.Add(codexStateLabel);
 
@@ -408,12 +414,12 @@ namespace CodexLanSwitcher
             statusBox.KeyUp += delegate { UpdateLogScrollBar(); };
             statusBox.MouseUp += delegate { UpdateLogScrollBar(); };
 
-            Label footer = NewLabel("切换中转前自动检测命令。找回图片请点「排查与修复」。", UiTheme.SmallFont, UiTheme.Muted);
+            Label footer = NewLabel(Lang.T("切换中转前自动检测命令。找回图片请点「排查与修复」。"), UiTheme.SmallFont, UiTheme.Muted);
             footer.Location = new Point(33, 665);
             Controls.Add(footer);
 
             var openImages = new LinkLabel {
-                Text = "打开生图文件夹", AutoSize = true, Location = new Point(520, 665),
+                Text = Lang.T("打开生图文件夹"), AutoSize = true, Location = new Point(518, 665),
                 Font = UiTheme.SmallFont, LinkColor = UiTheme.GreenInk, ActiveLinkColor = UiTheme.Mint,
                 VisitedLinkColor = UiTheme.GreenInk, BackColor = Color.Transparent
             };
@@ -422,12 +428,12 @@ namespace CodexLanSwitcher
                     Directory.CreateDirectory(manager.ImageDirectory);
                     Process.Start(new ProcessStartInfo(manager.ImageDirectory) { UseShellExecute = true });
                 } catch (Exception ex) {
-                    SwitcherNotice.Tell(this,"无法打开生图文件夹",Program.SafeMessage(ex));
+                    SwitcherNotice.Tell(this,Lang.T("无法打开生图文件夹"),Program.SafeMessage(ex));
                 }
             };
             Controls.Add(openImages);
 
-            Label version = NewLabel("V 2.8.1", UiTheme.EyebrowFont, UiTheme.Faint);
+            Label version = NewLabel("V 2.8.2", UiTheme.EyebrowFont, UiTheme.Faint);
             version.AutoSize = false;
             version.TextAlign = ContentAlignment.MiddleRight;
             version.Location = new Point(674, 663);
@@ -572,7 +578,7 @@ namespace CodexLanSwitcher
             if (keyVisible) {
                 keyVisible = false;
                 keyBox.UseSystemPasswordChar = true;
-                showKeyButton.Text = "显示";
+                showKeyButton.Text = Lang.T("显示");
             }
             using (var dialog = new ClientCheck()) {
                 dialog.ShowDialog(this);
@@ -587,14 +593,14 @@ namespace CodexLanSwitcher
 
         private void AccountButtonClick(object sender, EventArgs e)
         {
-            CodexAppSession codexSession = ConfirmCodexRestart("切换至个人账号");
+            CodexAppSession codexSession = ConfirmCodexRestart(Lang.T("切换至个人账号"));
             if (codexSession == null)
             {
                 return;
             }
 
-            StartOperationLog("正在切换至个人账号…");
-            AppendOperationLog("开始切换个人账号配置。");
+            StartOperationLog(Lang.T("正在切换至个人账号…"));
+            AppendOperationLog(Lang.T("开始切换个人账号配置。"));
 
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
@@ -605,16 +611,16 @@ namespace CodexLanSwitcher
                     OperationResult closeResult = CloseCodexForSwitch(codexSession);
                     if (closeResult.Success)
                     {
-                        SetOperationStage("正在恢复个人账号配置…");
-                        AppendOperationLog("正在恢复个人账号配置…");
+                        SetOperationStage(Lang.T("正在恢复个人账号配置…"));
+                        AppendOperationLog(Lang.T("正在恢复个人账号配置…"));
                         Stopwatch writeTimer = Stopwatch.StartNew();
                         result = manager.SwitchToAccount(false);
-                        AppendOperationLog((result.Success ? "[完成] " : "[失败] ") + result.Message +
-                            "（" + writeTimer.ElapsedMilliseconds + " ms）");
+                        AppendOperationLog((result.Success ? Lang.T("[完成] ") : Lang.T("[失败] ")) + result.Message +
+                            Lang.T("（") + writeTimer.ElapsedMilliseconds + Lang.T(" ms）"));
                     }
                     else
                     {
-                        result = OperationResult.Fail("未修改配置：" + closeResult.Message);
+                        result = OperationResult.Fail(Lang.T("未修改配置：") + closeResult.Message);
                     }
 
                     if (closeResult.Success && (result.Success || codexSession.WasRunning))
@@ -624,8 +630,8 @@ namespace CodexLanSwitcher
                 }
                 catch (Exception exception)
                 {
-                    result = OperationResult.Fail("未修改配置：" + Program.SafeMessage(exception));
-                    AppendOperationLog("[失败] " + result.Message);
+                    result = OperationResult.Fail(Lang.T("未修改配置：") + Program.SafeMessage(exception));
+                    AppendOperationLog(Lang.T("[失败] ") + result.Message);
                 }
 
                 if (IsDisposed || Disposing)
@@ -643,12 +649,12 @@ namespace CodexLanSwitcher
                             if (result.Success)
                             {
                                 RefreshStatus();
-                                ShowSuccessfulSwitch("已切换至个人账号", launchResult);
+                                ShowSuccessfulSwitch(Lang.T("已切换至个人账号"), launchResult);
                             }
                             else
                             {
-                                AppendOperationLog("切换已停止，当前配置未改变。");
-                                SwitcherNotice.Tell(this,"恢复失败",result.Message);
+                                AppendOperationLog(Lang.T("切换已停止，当前配置未改变。"));
+                                SwitcherNotice.Tell(this,Lang.T("恢复失败"),result.Message);
                             }
                         }
                         finally
@@ -668,52 +674,52 @@ namespace CodexLanSwitcher
         {
             CodexAppSession session = CodexAppController.Capture();
             string message = session.WasRunning
-                ? "切换会中断正在进行的任务。请先保存工作，等任务完成。\r\n\r\n确认后将关闭 Codex，切换配置，再重新打开。如果 Codex 未能及时退出，切换器会结束其残留进程。"
-                : "确认后将切换配置，并自动打开这台电脑上的 Codex。";
-            message += "\r\n\r\n请新建对话使用新配置，旧对话可能继续使用原连接。";
-            return SwitcherNotice.Ask(this,title,message,"确认切换") ? session : null;
+                ? Lang.T("切换会中断正在进行的任务。请先保存工作，等任务完成。\r\n\r\n确认后将关闭 Codex，切换配置，再重新打开。如果 Codex 未能及时退出，切换器会结束其残留进程。")
+                : Lang.T("确认后将切换配置，并自动打开这台电脑上的 Codex。");
+            message += Lang.T("\r\n\r\n请新建对话使用新配置，旧对话可能继续使用原连接。");
+            return SwitcherNotice.Ask(this,title,message,Lang.T("确认切换")) ? session : null;
         }
 
         private OperationResult CloseCodexForSwitch(CodexAppSession session)
         {
             if (session == null || !session.WasRunning)
             {
-                AppendOperationLog("[跳过] Codex 当前未运行，无需关闭。");
-                return OperationResult.Ok("Codex 当前未运行。");
+                AppendOperationLog(Lang.T("[跳过] Codex 当前未运行，无需关闭。"));
+                return OperationResult.Ok(Lang.T("Codex 当前未运行。"));
             }
 
-            SetOperationStage("正在正常关闭 Codex…");
-            AppendOperationLog("正在请求 Codex 主窗口正常退出…");
+            SetOperationStage(Lang.T("正在正常关闭 Codex…"));
+            AppendOperationLog(Lang.T("正在请求 Codex 主窗口正常退出…"));
             Stopwatch closeTimer = Stopwatch.StartNew();
             OperationResult gracefulResult = CodexAppController.CloseGracefully(session, 4000);
             if (!gracefulResult.Success)
             {
-                AppendOperationLog("[提示] 正常退出未及时完成，正在自动清理 Codex 残留进程…");
-                SetOperationStage("正在清理 Codex 残留进程…");
+                AppendOperationLog(Lang.T("[提示] 正常退出未及时完成，正在自动清理 Codex 残留进程…"));
+                SetOperationStage(Lang.T("正在清理 Codex 残留进程…"));
                 OperationResult forcedResult = CodexAppController.CloseForced(session, 5000);
-                AppendOperationLog((forcedResult.Success ? "[完成] " : "[失败] ") + forcedResult.Message +
-                    "（" + closeTimer.ElapsedMilliseconds + " ms）");
+                AppendOperationLog((forcedResult.Success ? Lang.T("[完成] ") : Lang.T("[失败] ")) + forcedResult.Message +
+                    Lang.T("（") + closeTimer.ElapsedMilliseconds + Lang.T(" ms）"));
                 return forcedResult;
             }
 
-            AppendOperationLog("[完成] Codex 主窗口已退出（" + closeTimer.ElapsedMilliseconds + " ms）");
-            SetOperationStage("正在清理 Codex 后台进程…");
+            AppendOperationLog(Lang.T("[完成] Codex 主窗口已退出（") + closeTimer.ElapsedMilliseconds + Lang.T(" ms）"));
+            SetOperationStage(Lang.T("正在清理 Codex 后台进程…"));
             OperationResult cleanupResult = CodexAppController.CloseForced(session, 3000);
-            AppendOperationLog((cleanupResult.Success ? "[完成] " : "[失败] ") +
-                (cleanupResult.Success ? "Codex 后台进程已全部退出。" : cleanupResult.Message));
+            AppendOperationLog((cleanupResult.Success ? Lang.T("[完成] ") : Lang.T("[失败] ")) +
+                (cleanupResult.Success ? Lang.T("Codex 后台进程已全部退出。") : cleanupResult.Message));
             return cleanupResult.Success
-                ? OperationResult.Ok("Codex 已关闭。")
+                ? OperationResult.Ok(Lang.T("Codex 已关闭。"))
                 : cleanupResult;
         }
 
         private OperationResult LaunchCodexWithLog(CodexAppSession session)
         {
-            SetOperationStage("正在重新打开 Codex…");
-            AppendOperationLog("正在启动这台电脑安装的 Codex…");
+            SetOperationStage(Lang.T("正在重新打开 Codex…"));
+            AppendOperationLog(Lang.T("正在启动这台电脑安装的 Codex…"));
             Stopwatch launchTimer = Stopwatch.StartNew();
             OperationResult result = CodexAppController.Launch(session);
-            AppendOperationLog((result.Success ? "[完成] " : "[失败] ") + result.Message +
-                "（" + launchTimer.ElapsedMilliseconds + " ms）");
+            AppendOperationLog((result.Success ? Lang.T("[完成] ") : Lang.T("[失败] ")) + result.Message +
+                Lang.T("（") + launchTimer.ElapsedMilliseconds + Lang.T(" ms）"));
             return result;
         }
 
@@ -722,7 +728,7 @@ namespace CodexLanSwitcher
             SetBusy(true, stage);
             statusBox.Clear();
             UpdateLogScrollBar();
-            syncLabel.Text = "执行日志  ·  " + DateTime.Now.ToString("HH:mm:ss");
+            syncLabel.Text = Lang.T("执行日志  ·  ") + DateTime.Now.ToString("HH:mm:ss");
         }
 
         private void SetOperationStage(string stage)
@@ -741,7 +747,7 @@ namespace CodexLanSwitcher
             }
 
             busyLabel.Text = stage;
-            syncLabel.Text = "执行中  ·  " + DateTime.Now.ToString("HH:mm:ss");
+            syncLabel.Text = Lang.T("执行中  ·  ") + DateTime.Now.ToString("HH:mm:ss");
         }
 
         private void AppendOperationLog(string message)
@@ -786,19 +792,19 @@ namespace CodexLanSwitcher
 
         private void ShowSuccessfulSwitch(string action, OperationResult launchResult)
         {
-            syncLabel.Text = "切换完成  ·  " + DateTime.Now.ToString("HH:mm:ss");
+            syncLabel.Text = Lang.T("切换完成  ·  ") + DateTime.Now.ToString("HH:mm:ss");
             if (launchResult != null && launchResult.Success)
             {
-                codexStateLabel.Text = "●  " + action + "，Codex 已自动打开";
+                codexStateLabel.Text = "●  " + action + Lang.T("，Codex 已自动打开");
                 codexStateLabel.ForeColor = UiTheme.GreenInk;
                 return;
             }
 
-            codexStateLabel.Text = "○  " + action + "，请手动打开 Codex";
+            codexStateLabel.Text = "○  " + action + Lang.T("，请手动打开 Codex");
             codexStateLabel.ForeColor = UiTheme.Faint;
-            SwitcherNotice.Tell(this,"Codex 启动失败","配置已经切换，但未能自动打开 Codex。\r\n" +
-                (launchResult == null ? "未获得启动结果。" : launchResult.Message) +
-                "\r\n请从开始菜单手动打开 Codex。");
+            SwitcherNotice.Tell(this,Lang.T("Codex 启动失败"),Lang.T("配置已经切换，但未能自动打开 Codex。\r\n") +
+                (launchResult == null ? Lang.T("未获得启动结果。") : launchResult.Message) +
+                Lang.T("\r\n请从开始菜单手动打开 Codex。"));
         }
 
         private void ClearKeyInput()
@@ -806,11 +812,12 @@ namespace CodexLanSwitcher
             keyBox.Clear();
             keyVisible = false;
             keyBox.UseSystemPasswordChar = true;
-            showKeyButton.Text = "显示";
+            showKeyButton.Text = Lang.T("显示");
         }
 
         private void SetBusy(bool busy, string message)
         {
+            languageButton.Enabled = !busy;
             relayButton.Enabled = !busy;
             accountButton.Enabled = !busy;
             refreshButton.Enabled = !busy;
@@ -828,11 +835,13 @@ namespace CodexLanSwitcher
             UseWaitCursor = false;
         }
 
-        private void RefreshStatus()
+        private void RefreshStatus() { RefreshStatus(false); }
+
+        private void RefreshStatus(bool keepInput)
         {
             RefreshMxcLabel();
             bool codexRunning = CodexAppController.IsRunning();
-            codexStateLabel.Text = codexRunning ? "●  Codex 正在运行" : "○  Codex 未运行";
+            codexStateLabel.Text = codexRunning ? Lang.T("●  Codex 正在运行") : Lang.T("○  Codex 未运行");
             codexStateLabel.ForeColor = codexRunning ? UiTheme.GreenInk : UiTheme.Faint;
             try
             {
@@ -840,27 +849,27 @@ namespace CodexLanSwitcher
                 bool relayMode = string.Equals(status.Provider, "cliproxyapi", StringComparison.OrdinalIgnoreCase);
                 modeBadge.SetMode(relayMode);
 
-                if (!string.IsNullOrWhiteSpace(status.BaseUrl))
+                if (!keepInput && !string.IsNullOrWhiteSpace(status.BaseUrl))
                 {
                     baseUrlBox.Text = status.BaseUrl;
                 }
 
                 StringBuilder text = new StringBuilder();
-                text.AppendLine("模式        " + (relayMode ? "局域网中转" : "个人账号 / 官方直连"));
+                text.AppendLine(Lang.T("模式        ") + (relayMode ? Lang.T("局域网中转") : Lang.T("个人账号 / 官方直连")));
                 text.AppendLine("Provider    " + status.Provider);
-                text.AppendLine("中转密钥    " + (status.HasRelayKey ? "已保存" : "未保存"));
-                text.AppendLine("账号凭据    " + (status.HasAuthFile ? "存在（工具不会修改）" : "未检测到"));
-                text.AppendLine("账号快照    " + (status.HasAccountSnapshot ? "存在" : "暂无"));
-                text.Append("配置文件    " + status.ConfigPath);
+                text.AppendLine(Lang.T("中转密钥    ") + (status.HasRelayKey ? Lang.T("已保存") : Lang.T("未保存")));
+                text.AppendLine(Lang.T("账号凭据    ") + (status.HasAuthFile ? Lang.T("存在（工具不会修改）") : Lang.T("未检测到")));
+                text.AppendLine(Lang.T("账号快照    ") + (status.HasAccountSnapshot ? Lang.T("存在") : Lang.T("暂无")));
+                text.Append(Lang.T("配置文件    ") + status.ConfigPath);
                 statusBox.Text = text.ToString();
                 UpdateLogScrollBar();
-                syncLabel.Text = "刚刚刷新  ·  " + DateTime.Now.ToString("HH:mm:ss");
+                syncLabel.Text = Lang.T("刚刚刷新  ·  ") + DateTime.Now.ToString("HH:mm:ss");
             }
             catch (Exception exception)
             {
-                statusBox.Text = "读取状态失败：" + Program.SafeMessage(exception);
+                statusBox.Text = Lang.T("读取状态失败：") + Program.SafeMessage(exception);
                 UpdateLogScrollBar();
-                syncLabel.Text = "刷新失败";
+                syncLabel.Text = Lang.T("刷新失败");
             }
         }
     }
@@ -899,7 +908,7 @@ namespace CodexLanSwitcher
         {
             if (string.IsNullOrWhiteSpace(home))
             {
-                throw new ArgumentException("Codex 配置目录不能为空。", "home");
+                throw new ArgumentException(Lang.T("Codex 配置目录不能为空。"), "home");
             }
             codexHome = Path.GetFullPath(home);
             configPath = Path.Combine(codexHome, "config.toml");
@@ -967,7 +976,7 @@ namespace CodexLanSwitcher
                 string baseUrl = NormalizeBaseUrl(rawBaseUrl);
                 if (string.IsNullOrWhiteSpace(relayKey))
                 {
-                    return OperationResult.Fail("中转密钥不能为空。");
+                    return OperationResult.Fail(Lang.T("中转密钥不能为空。"));
                 }
 
                 Directory.CreateDirectory(codexHome);
@@ -976,7 +985,7 @@ namespace CodexLanSwitcher
                     : string.Empty;
                 string currentProvider = TomlEditor.GetTopLevelValue(currentText, "model_provider");
                 bool alreadyRelay = string.Equals(currentProvider, RelayProvider, StringComparison.OrdinalIgnoreCase);
-                if (repair && check==null) return OperationResult.Fail("需要先完成本机检测。");
+                if (repair && check==null) return OperationResult.Fail(Lang.T("需要先完成本机检测。"));
                 if (check!=null) check.RequireUnchanged(repair);
 
                 bool carryMxc;
@@ -1011,19 +1020,19 @@ namespace CodexLanSwitcher
                 if (saveKey!=null) {savingKey=true;saveKey(relayKey);}
 
                 return OperationResult.Ok(catalog == null
-                    ? "已启用中转生图。此服务未提供 Codex 模型目录，使用客户端默认列表。"
-                    : "已启用中转生图并同步模型列表。图片保存在 Codex 主目录的 generated_images/LAN。");
+                    ? Lang.T("已启用中转生图。此服务未提供 Codex 模型目录，使用客户端默认列表。")
+                    : Lang.T("已启用中转生图并同步模型列表。图片保存在 Codex 主目录的 generated_images/LAN。"));
             }
             catch (Exception exception)
             {
                 if((configFile!=null && configFile.Applied) || (catalogFile!=null && catalogFile.Applied)) {
                     bool restored=(configFile==null || configFile.Restore()) &&
                         (catalogFile==null || catalogFile.Restore());
-                    string reason=savingKey?"Windows 未能保存中转密钥。":"切换文件写入或核验失败。";
-                    return OperationResult.Fail(reason+(restored?"已恢复切换前的配置及模型目录。":
-                        "文件有新改动或无法安全恢复，请核对配置和备份。"));
+                    string reason=savingKey?Lang.T("Windows 未能保存中转密钥。"):Lang.T("切换文件写入或核验失败。");
+                    return OperationResult.Fail(reason+(restored?Lang.T("已恢复切换前的配置及模型目录。"):
+                        Lang.T("文件有新改动或无法安全恢复，请核对配置和备份。")));
                 }
-                return OperationResult.Fail("未切换配置。" + Program.SafeMessage(exception));
+                return OperationResult.Fail(Lang.T("未切换配置。") + Program.SafeMessage(exception));
             }
         }
 
@@ -1035,10 +1044,10 @@ namespace CodexLanSwitcher
                 string baseUrl = NormalizeBaseUrl(rawBaseUrl);
                 if (string.IsNullOrWhiteSpace(relayKey))
                 {
-                    return OperationResult.Fail("中转密钥不能为空。");
+                    return OperationResult.Fail(Lang.T("中转密钥不能为空。"));
                 }
                 catalog = NetworkTester.FetchCatalog(baseUrl, relayKey);
-                return OperationResult.Ok("中转站连接正常。");
+                return OperationResult.Ok(Lang.T("中转站连接正常。"));
             }
             catch (WebException exception)
             {
@@ -1118,13 +1127,13 @@ namespace CodexLanSwitcher
 
                 if (!relayMode)
                 {
-                    return OperationResult.Ok("当前已是自己的账号模式；中转定义已保留并完成检查。账号凭据未被修改。");
+                    return OperationResult.Ok(Lang.T("当前已是自己的账号模式；中转定义已保留并完成检查。账号凭据未被修改。"));
                 }
-                return OperationResult.Ok("已恢复自己的账号配置；中转定义和密钥已保留，账号凭据未被修改。");
+                return OperationResult.Ok(Lang.T("已恢复自己的账号配置；中转定义和密钥已保留，账号凭据未被修改。"));
             }
             catch (Exception exception)
             {
-                return OperationResult.Fail("恢复失败：" + Program.SafeMessage(exception));
+                return OperationResult.Fail(Lang.T("恢复失败：") + Program.SafeMessage(exception));
             }
         }
 
@@ -1142,7 +1151,7 @@ namespace CodexLanSwitcher
         {
             var previous = TomlEditor.GetTableBody(text, ImagesTable);
             if (previous.Count > 0 && !previous.Contains(ImagesMarker))
-                throw new InvalidOperationException("已有其他 lan_images 工具，请先检查同名配置。");
+                throw new InvalidOperationException(Lang.T("已有其他 lan_images 工具，请先检查同名配置。"));
             string folder = Path.Combine(codexHome, "lan-image-tools");
             Directory.CreateDirectory(folder);
             byte[] bytes;
@@ -1160,7 +1169,7 @@ namespace CodexLanSwitcher
                 finally { if (File.Exists(temp)) File.Delete(temp); }
             }
             if (!System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(file),bytes))
-                throw new IOException("生图工具文件校验失败，请检查安全软件提示。");
+                throw new IOException(Lang.T("生图工具文件校验失败，请检查安全软件提示。"));
             string output = ImageDirectory;
             return TomlEditor.SetTable(text, ImagesTable, new List<string>{
                 ImagesMarker,
@@ -1238,26 +1247,26 @@ namespace CodexLanSwitcher
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new InvalidOperationException("中转地址不能为空。");
+                throw new InvalidOperationException(Lang.T("中转地址不能为空。"));
             }
             string normalized = value.Trim().TrimEnd('/');
             Uri uri;
             if (!Uri.TryCreate(normalized, UriKind.Absolute, out uri) ||
                 (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                throw new InvalidOperationException("中转地址必须是完整的 http:// 或 https:// 地址。");
+                throw new InvalidOperationException(Lang.T("中转地址必须是完整的 http:// 或 https:// 地址。"));
             }
             if (!string.Equals(uri.AbsolutePath.TrimEnd('/'), "/v1", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("中转地址必须以 /v1 结尾，例如 http://127.0.0.1:8317/v1。");
+                throw new InvalidOperationException(Lang.T("中转地址必须以 /v1 结尾，例如 http://127.0.0.1:8317/v1。"));
             }
             if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
                 !string.IsNullOrEmpty(uri.UserInfo))
             {
-                throw new InvalidOperationException("中转地址不能包含用户名、查询参数或片段。");
+                throw new InvalidOperationException(Lang.T("中转地址不能包含用户名、查询参数或片段。"));
             }
             if (normalized.IndexOfAny(new char[] { '\r', '\n', '\t', '\\', '"', ' ' }) >= 0)
-                throw new InvalidOperationException("中转地址格式不正确。");
+                throw new InvalidOperationException(Lang.T("中转地址格式不正确。"));
             return uri.GetLeftPart(UriPartial.Authority) + "/v1";
         }
 
@@ -1301,19 +1310,19 @@ namespace CodexLanSwitcher
                 {
                     return null;
                 }
-                throw new InvalidDataException("中转返回的模型列表格式无效。");
+                throw new InvalidDataException(Lang.T("中转返回的模型列表格式无效。"));
             }
             object[] models = value as object[];
             if (models == null || models.Length == 0)
             {
-                throw new InvalidDataException("中转没有返回可用模型，请检查主机账号状态。");
+                throw new InvalidDataException(Lang.T("中转没有返回可用模型，请检查主机账号状态。"));
             }
             foreach (object entry in models)
             {
                 Dictionary<string, object> model = entry as Dictionary<string, object>;
                 if (model == null || !model.ContainsKey("slug") || String.IsNullOrWhiteSpace(model["slug"] as string))
                 {
-                    throw new InvalidDataException("中转模型目录缺少模型标识。");
+                    throw new InvalidDataException(Lang.T("中转模型目录缺少模型标识。"));
                 }
             }
             return serializer.Serialize(response);
@@ -1328,7 +1337,7 @@ namespace CodexLanSwitcher
             request.AllowAutoRedirect = false;
             request.KeepAlive = false;
             request.Proxy = null;
-            request.UserAgent = "Codex-LAN-Switcher/2.8.1";
+            request.UserAgent = "Codex-LAN-Switcher/2.8.2";
             if (!string.IsNullOrEmpty(relayKey))
             {
                 request.Headers[HttpRequestHeader.Authorization] = "Bearer " + relayKey;
@@ -1356,25 +1365,25 @@ namespace CodexLanSwitcher
                 response.Close();
                 if (code == 401)
                 {
-                    return "连接到了中转站，但密钥不正确（HTTP 401）。请向管理员核对客户端密钥。";
+                    return Lang.T("连接到了中转站，但密钥不正确（HTTP 401）。请向管理员核对客户端密钥。");
                 }
                 if (code == 503)
                 {
-                    return "连接到了中转站，但服务暂时不可用（HTTP 503）。请确认主机上的中转服务、账号状态和上游连接 均正常。";
+                    return Lang.T("连接到了中转站，但服务暂时不可用（HTTP 503）。请确认主机上的中转服务、账号状态和上游连接 均正常。");
                 }
-                return "中转站返回 HTTP " + code + "，配置尚未修改。";
+                return Lang.T("中转站返回 HTTP ") + code + Lang.T("，配置尚未修改。");
             }
 
             if (exception.Status == WebExceptionStatus.Timeout)
             {
-                return "连接中转站超时。请确认两台电脑在同一局域网、主机服务正在运行，并检查主机 IP。";
+                return Lang.T("连接中转站超时。请确认两台电脑在同一局域网、主机服务正在运行，并检查主机 IP。");
             }
             if (exception.Status == WebExceptionStatus.ConnectFailure ||
                 exception.Status == WebExceptionStatus.NameResolutionFailure)
             {
-                return "无法连接中转站。请确认地址、同一局域网、主机服务和防火墙设置。";
+                return Lang.T("无法连接中转站。请确认地址、同一局域网、主机服务和防火墙设置。");
             }
-            return "中转连接检测失败：" + Program.SafeMessage(exception);
+            return Lang.T("中转连接检测失败：") + Program.SafeMessage(exception);
         }
     }
 
@@ -1708,13 +1717,13 @@ namespace CodexLanSwitcher
         {
             if (session == null || !session.WasRunning)
             {
-                return OperationResult.Ok("Codex 当前未运行。");
+                return OperationResult.Ok(Lang.T("Codex 当前未运行。"));
             }
 
             if (session.WindowProcessIds.Count == 0)
             {
                 return OperationResult.Fail(
-                    "检测到 Codex 后台进程，但没有找到可正常关闭的主窗口。");
+                    Lang.T("检测到 Codex 后台进程，但没有找到可正常关闭的主窗口。"));
             }
 
             for (int index = 0; index < session.WindowProcessIds.Count; index++)
@@ -1732,7 +1741,7 @@ namespace CodexLanSwitcher
                         if (!process.HasExited && !process.CloseMainWindow())
                         {
                             return OperationResult.Fail(
-                                "检测到 Codex，但 Windows 无法向它发送正常关闭请求。");
+                                Lang.T("检测到 Codex，但 Windows 无法向它发送正常关闭请求。"));
                         }
                     }
                     catch (InvalidOperationException)
@@ -1741,7 +1750,7 @@ namespace CodexLanSwitcher
                     }
                     catch (Exception exception)
                     {
-                        return OperationResult.Fail("无法正常关闭 Codex：" + Program.SafeMessage(exception));
+                        return OperationResult.Fail(Lang.T("无法正常关闭 Codex：") + Program.SafeMessage(exception));
                     }
                 }
             }
@@ -1761,22 +1770,22 @@ namespace CodexLanSwitcher
 
                 if (!anyRunning)
                 {
-                    return OperationResult.Ok("Codex 已正常退出。");
+                    return OperationResult.Ok(Lang.T("Codex 已正常退出。"));
                 }
                 System.Threading.Thread.Sleep(100);
             }
 
             return OperationResult.Fail(
-                "等待 Codex 主窗口正常退出超过 " +
+                Lang.T("等待 Codex 主窗口正常退出超过 ") +
                 Math.Max(1, (int)Math.Ceiling(timeoutMilliseconds / 1000.0)).ToString(CultureInfo.InvariantCulture) +
-                " 秒。");
+                Lang.T(" 秒。"));
         }
 
         internal static OperationResult CloseForced(CodexAppSession session, int timeoutMilliseconds)
         {
             if (session == null || !session.WasRunning)
             {
-                return OperationResult.Ok("Codex 当前未运行。");
+                return OperationResult.Ok(Lang.T("Codex 当前未运行。"));
             }
 
             for (int index = 0; index < session.ProcessIds.Count; index++)
@@ -1803,7 +1812,7 @@ namespace CodexLanSwitcher
                     }
                     catch (Exception exception)
                     {
-                        return OperationResult.Fail("强制关闭 Codex 失败：" + Program.SafeMessage(exception));
+                        return OperationResult.Fail(Lang.T("强制关闭 Codex 失败：") + Program.SafeMessage(exception));
                     }
                 }
             }
@@ -1822,12 +1831,12 @@ namespace CodexLanSwitcher
                 }
                 if (!anyRunning)
                 {
-                    return OperationResult.Ok("Codex 已强制关闭。");
+                    return OperationResult.Ok(Lang.T("Codex 已强制关闭。"));
                 }
                 System.Threading.Thread.Sleep(100);
             }
 
-            return OperationResult.Fail("强制关闭后仍检测到 Codex 进程，请手动关闭后重试。");
+            return OperationResult.Fail(Lang.T("强制关闭后仍检测到 Codex 进程，请手动关闭后重试。"));
         }
 
         internal static OperationResult Launch(CodexAppSession session)
@@ -1848,7 +1857,7 @@ namespace CodexLanSwitcher
                     startInfo.UseShellExecute = true;
                     Process.Start(startInfo);
                     WaitBrieflyForStartup();
-                    return OperationResult.Ok("已发送 Codex 启动请求。");
+                    return OperationResult.Ok(Lang.T("已发送 Codex 启动请求。"));
                 }
 
                 string executablePath = session == null ? null : session.ExecutablePath;
@@ -1859,10 +1868,10 @@ namespace CodexLanSwitcher
                     startInfo.UseShellExecute = true;
                     Process.Start(startInfo);
                     WaitBrieflyForStartup();
-                    return OperationResult.Ok("已启动 Codex。");
+                    return OperationResult.Ok(Lang.T("已启动 Codex。"));
                 }
 
-                return OperationResult.Fail("没有在这台电脑的开始菜单或安装目录中找到 Codex。");
+                return OperationResult.Fail(Lang.T("没有在这台电脑的开始菜单或安装目录中找到 Codex。"));
             }
             catch (Exception exception)
             {
