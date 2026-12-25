@@ -1,0 +1,8 @@
+请在这台 Windows x64 电脑上帮我部署 Codex 局域网中转主机、管理面板和用量统计。
+
+先检查已有中转、同版本安装和端口占用。保留现有实例、账号与配置。如果已有同一套主机，请优先复用。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1
+请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验主机 ZIP。校验不符请停止，不要绕过系统策略。
+
+运行 -Role Host -NoGui，在当前用户下准备主机。用 Host.cmd status 和本实例的本机统计端口 /api/health 核对中转、模型数与统计状态。不要读取会删除数据的 usage-queue，不发起真实推理，不输出或上传私钥、管理密码、连接文件及授权信息。不要改防火墙、开机启动或任何原有服务。
+
+打开已验证的 StartHost.exe。若没有可用模型，告诉我在「复制管理密码 → 管理面板 → OAuth 登录」由本人完成有权使用的账号授权。先保持仅本机访问，等我确认可信网卡后再启用局域网，并指导我私下交付连接文件。分别说明服务是否已启动、账号是否就绪，以及跨设备连接是否已验证。

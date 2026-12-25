@@ -1,0 +1,18 @@
+﻿Codex LAN Host 2.8.1  ·  Windows x64
+
+01  完整解压，再双击 StartHost.exe。程序会创建本机实例并启动用量统计。
+02  点「复制管理密码」和「管理面板」，把密码粘贴到本机管理密钥栏。使用后清空剪贴板。
+03  在「OAuth 登录」页找到「Codex OAuth」，由本人完成授权。也可配置有权使用的兼容 API。
+04  返回主机界面刷新，确认可用模型。点击「用量统计」查看调用与 Token。
+05  同一台电脑使用时导出本机连接。给其他设备时，选择可信网卡，开启局域网，再导出局域网连接。
+06  连接 JSON 含客户端密钥。仅通过安全渠道交给获授权的设备，禁止公开上传。
+
+关闭窗口后服务继续运行。停止请点「停止主机」。重启后再次双击启动，按需重新开启局域网。
+只在受控内网使用明文 HTTP。请勿将端口映射到公网。网络不受信任时使用加密隧道或已有的 HTTPS 入口。
+实例数据默认保存在 %LOCALAPPDATA%\CodexLanSwitcher\Host，包含敏感凭据。切勿把此目录发给别人。
+请保持中转绑定、端口、管理密码、访问密钥、认证目录与队列设置不变。
+
+命令行可运行 Host.cmd check、Host.cmd start、Host.cmd status、Host.cmd stop。
+图文手册 https://jackson-xxc.github.io/codex-lan-switcher/
+源码与版本 https://github.com/Jackson-Xxc/codex-lan-switcher
+上游程序及许可见 licenses 目录。本工具为独立社区项目，与 OpenAI 无隶属关系。

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>中转站 · 用量统计</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#overview">跳到用量总览</a>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <path d="M216 683C150 569 150 429 216 315C282 201 403 131 535 139C594 142 650 161 699 191"
+        stroke="#102A56" stroke-width="112" stroke-linecap="round"/>
+  <path d="M808 341C874 455 874 595 808 709C742 823 621 893 489 885C430 882 374 863 325 833"
+        stroke="#155EEF" stroke-width="112" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="148" fill="#102A56"/>
+  <circle cx="512" cy="512" r="78" fill="#2E7BFF"/>
+  <circle cx="512" cy="390" r="25" fill="#2DD4BF"/>
+</svg></span>中转站</a>
+    <nav aria-label="页面导航">
+      <a href="#overview" aria-current="location">用量总览</a><a href="#ip-usage">IP 分布</a><a href="#weekly-ip">周额度</a><a href="#details">调用明细</a>
+    </nav>
+    <div class="live"><div><i id="indicator"></i><strong id="status">正在连接采集器</strong></div><small id="updated">每 5 秒自动刷新</small></div>
+    <a class="manage" href="http://127.0.0.1:__RELAY_PORT__/management.html" target="_blank" rel="noreferrer">管理面板 ↗</a>
+  </div></header>
+
+  <main id="overview">
+    <div class="intro">
+      <div><h1>用量总览</h1><p id="period">正在读取所选时段</p></div>
+      <div class="toolbar">
+      <div class="presets" role="group" aria-label="日期快捷选择"><i class="selection" aria-hidden="true"></i><button data-days="1" class="active">今天</button><button data-days="7">近 7 天</button><button data-days="30">近 30 天</button></div>
+      <div class="date-control">
+        <button id="date-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar"><i aria-hidden="true"></i><span id="date-label">自定义日期</span></button>
+        <input id="start" type="hidden"><input id="end" type="hidden">
+        <form id="calendar" role="dialog" aria-label="选择日期范围" hidden>
+          <div class="date-inputs">
+            <label>开始日期<input id="from-date" autocomplete="off" placeholder="YYYY-MM-DD" required></label>
+            <label>结束日期<input id="to-date" autocomplete="off" placeholder="YYYY-MM-DD" required></label>
+          </div>
+          <div class="month-nav"><button type="button" id="prev-month" aria-label="上个月">‹</button><strong id="month" aria-live="polite"></strong><button type="button" id="next-month" aria-label="下个月">›</button></div>
+          <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div id="days"></div>
+          <p id="date-error" role="alert"></p>
+          <div class="date-actions"><button type="button" id="go-today">今天</button><button type="button" id="date-cancel">取消</button><button type="submit">应用</button></div>
+        </form>
+      </div>
+      <a id="export" class="export" href="/api/export" title="导出按日汇总的 CSV">↓&nbsp; 导出 CSV</a>
+      </div>
+    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div class="metrics">
+      <article class="primary-metric"><span class="label">已采集 Token</span><strong id="tokens">—</strong><small id="coverage">等待读取</small></article>
+      <article><span class="label">调用记录</span><strong id="requests">—</strong><small id="success"></small></article>
+      <article><span class="label">输入 / 输出 Token</span><strong id="io" class="smaller">—</strong><small>含缓存与推理 Token</small></article>
+      <article><span class="label">缓存命中 Token</span><strong id="cached">—</strong><small id="reasoning"></small></article>
+    </div>
+    <p id="notice" class="notice" role="status"></p>
+
+    <div class="analysis-grid">
+      <section id="ip-usage" class="panel" aria-labelledby="ip-title">
+        <div class="panel-title"><h2 id="ip-title">来源 IP 用量</h2><span id="ip-count" class="meta"></span></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>来源 IP</th><th>总 Token / 占比</th><th>输入 Token</th><th>输出 Token</th><th>调用</th><th title="有 Token 明细的调用次数 / 全部调用次数">采集覆盖</th></tr></thead>
+          <tbody id="clients"><tr><td colspan="6" class="empty">正在读取来源 IP…</td></tr></tbody>
+        </table></div>
+        <p id="direct-note" class="fineprint"></p>
+      </section>
+      <section class="panel trend"><div class="panel-title"><h2>调用趋势</h2><span class="meta" id="trend-sub"></span></div>
+        <div id="chart" class="chart" aria-label="调用记录趋势"></div>
+        <p id="chart-note" class="chart-note"></p>
+      </section>
+    </div>
+    <section id="weekly-ip" class="panel recent-panel" aria-labelledby="weekly-ip-title">
+      <div class="panel-title"><div><h2 id="weekly-ip-title">各 IP 周额度估算</h2><p id="weekly-period"></p></div>
+        <div class="presets" role="group" aria-label="账号用量时段">
+          <button data-usage="cycle" aria-pressed="true">本额度周期</button>
+          <button data-usage="today" aria-pressed="false">今天</button>
+          <button data-usage="seven_days" aria-pressed="false">近 7 天</button>
+        </div>
+      </div>
+      <div id="weekly-breakdown"></div>
+      <template id="usage-period">
+        <div class="usage-period">
+          <div class="usage-summary"><strong></strong><span></span></div>
+          <div class="table-scroll"><table><thead><tr><th>来源 IP</th><th>占完整周额度（估算）</th><th>已采集 Token</th><th>用量记录</th></tr></thead>
+          <tbody></tbody></table></div>
+        </div>
+      </template>
+      <p id="weekly-note" class="fineprint"></p>
+    </section>
+    <div class="details-grid" id="details">
+      <section class="panel"><div class="panel-title"><h2>模型用量</h2><span id="model-count" class="meta"></span></div><div class="table-scroll"><table><thead><tr><th>模型</th><th>调用</th><th>输入 Token</th><th>输出 Token</th><th>总 Token</th></tr></thead><tbody id="models"></tbody></table></div></section>
+      <section class="panel"><div class="panel-title"><div><h2>账号额度</h2><p>按账号计费窗口统计</p></div></div><div id="quotas"></div><p id="quota-note" class="fineprint"></p></section>
+    </div>
+    <section class="panel recent-panel"><div class="panel-title"><div><h2>最近调用</h2><p>按完成时间排序，最多 30 条</p></div><span class="meta">北京时间</span></div><div class="table-scroll"><table><thead><tr><th>完成时间</th><th>模型</th><th>状态</th><th>Token</th><th>来源 IP</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+    <footer><span id="tracking">本地采集</span><a href="#overview">返回顶部 ↑</a></footer>
+  </main>
+</body></html>
