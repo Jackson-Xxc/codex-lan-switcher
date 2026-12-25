@@ -7,6 +7,7 @@
 | 遇到的问题 | 优先检查 | 处理办法 |
 | --- | --- | --- |
 | 压缩包里没有 EXE | 是否下载了源代码 | 使用 [发布页](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1) 的 `CodexLanClient` 或 `CodexLanHost` 文件。 |
+| 主机包下载长时间没有进度 | PowerShell 与网络 | 优先用 Windows 自带的 Windows PowerShell 5.1。也可从同一发布页下载主机 ZIP，放在安装脚本旁边再运行。脚本会先校验本地包。 |
 | 主机组件缺失 | 是否完整解压 | 核对 SHA-256，保持 `core`、`runtime`、`usage` 与 EXE 在同一层。设备策略阻止执行时请联系管理员。 |
 | 端口与教程不同 | 主机控制台或 `Host.cmd status` | 首次部署遇到占用自动改用备用端口。已有实例保留原端口。请勿结束其他程序。 |
 | 打不开管理面板 | 是否在主机本机操作 | 点「管理面板」，在回环地址输入当前实例的管理密钥。局域网入口不提供管理页。 |
