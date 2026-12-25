@@ -60,7 +60,7 @@ h1 em{font-style:normal;display:inline-block;color:#8fbaff;background:linear-gra
 .screen img[data-id=repair]{width:93%}
 .screen span{position:absolute;top:10px;right:10px;padding:9px;display:grid;place-items:center;background:#23334d;border:1px solid #506485;border-radius:9px;opacity:0;transition:opacity .2s}
 .screen:is(:hover,:focus-visible) span{opacity:1}
-.views{gap:26px;justify-content:center;margin-top:22px}
+.views{gap:clamp(10px,2vw,26px);justify-content:center;margin-top:22px;flex-wrap:wrap}
 .views button{position:relative;padding:3px 2px 9px;font-size:14px;color:#a0b1c9}
 .views button[aria-pressed=true],.views button:hover{color:#eff5ff}
 .views button[aria-pressed=true]:after{content:"";height:2px;border-radius:3px;position:absolute;inset:auto 10% 0;background:var(--mint)}
@@ -198,7 +198,7 @@ dialog img{max-height:91dvh;max-width:92vw;object-fit:contain}
   .stage{padding:5px;border-radius:16px}
   .exhibit{width:99%}
   .screen{border-radius:11px}
-  .views{gap:clamp(14px,4vw,24px);margin-top:13px}
+  .views{gap:clamp(7px,3vw,20px);margin-top:13px}
   .views button{font-size:13px}
   .wrap{width:90vw}
   .section{padding:46px 0 54px}
@@ -232,5 +232,5 @@ dialog img{max-height:91dvh;max-width:92vw;object-fit:contain}
   footer{padding:26px 0;gap:16px}
   .foot-links{gap:18px;font-size:13px}
 }
-@media(max-width:370px){.btn{padding-inline:11px}.source svg{display:none}.navlinks{display:none}.source{margin-left:auto}.views{gap:10px}}
+@media(max-width:370px){.btn{padding-inline:11px}.source svg{display:none}.navlinks{display:none}.source{margin-left:auto}.views{gap:7px}.views button{font-size:12px;padding-inline:1px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

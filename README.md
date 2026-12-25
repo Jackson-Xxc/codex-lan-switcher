@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/media/mark.svg" width="74" height="74" alt=""></p>
 <h1 align="center">Codex LAN</h1>
 <p align="center"><strong>Windows 局域网中转切换器 · 主机控制台 · 用量统计</strong></p>
-<p align="center">在个人账号和局域网中转之间切换。用连接文件接入，或在自己的电脑上搭建中转。</p>
+<p align="center">在个人账号和局域网中转之间切换。可以连接已有中转站，也可以在自己的电脑上搭建。</p>
 <p align="center">
   <a href="https://jackson-xxc.github.io/codex-lan-switcher/"><strong>打开图文首页 ↗</strong></a>　·　
   <a href="https://jackson-xxc.github.io/codex-lan-switcher/#setup">复制给 Codex</a>　·　
@@ -12,10 +12,10 @@
 
 | 使用场景 | Windows x64 下载 | 解压后打开 |
 | --- | --- | --- |
-| 已有中转，接入自己的电脑 | **[下载客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip)** | `CodexLanSwitcher.exe` |
-| 提供中转、管理账号与查看用量 | **[下载主机端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip)** | `StartHost.exe` |
+| 连接到已有中转站 | **[下载客户端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip)** | `CodexLanSwitcher.exe` |
+| 搭建中转站、管理授权和查看用量 | **[下载主机端 ZIP](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip)** | `StartHost.exe` |
 
-客户端需要 Codex 桌面版。主机包内置中转程序、管理面板和 Python 运行环境。两端都可在同一台电脑上使用。请选择上表中的 ZIP，GitHub 自动生成的 Source code 只包含源码。
+客户端需要 Codex 桌面版。主机包内置中转程序、[CPAMC 管理面板](docs/media/cpamc.png)、用量统计和 Python 运行环境。两端都可在同一台电脑上使用。请选择上表中的 ZIP，GitHub 自动生成的 Source code 只包含源码。
 
 [安装脚本](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1) · [SHA-256 校验值](https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/SHA256SUMS.txt) · [安装步骤](docs/guides/start.md) · [构建与依赖](docs/guides/development.md)
 
@@ -33,26 +33,26 @@
 
 | 我要做什么 | 一键复制入口 | 纯文字版 |
 | --- | --- | --- |
-| 使用别人或自己已搭好的中转 | [复制客户端配置指令 →](https://jackson-xxc.github.io/codex-lan-switcher/?role=client#setup) | [查看全文](docs/commands/client.txt) |
+| 连接到已有中转站 | [复制客户端配置指令 →](https://jackson-xxc.github.io/codex-lan-switcher/?role=client#setup) | [查看全文](docs/commands/client.txt) |
 | 在本机部署中转与统计后台 | [复制主机部署指令 →](https://jackson-xxc.github.io/codex-lan-switcher/?role=host#setup) | [查看全文](docs/commands/host.txt) |
 
 > [!IMPORTANT]
-> 只把本地连接文件的路径交给 Codex。连接 JSON 含客户端密钥，请勿粘贴内容、发群聊或提交到 Git。主机账号授权、开放局域网和重启客户端都需要本人确认。如果当前会话已经无法执行命令，请按下方步骤直接解压使用。
+> 使用连接文件时，只把本地文件路径交给 Codex。没有文件也可以在切换器中手动填写。连接文件含客户端密钥，请勿粘贴内容、发群聊或提交到 Git。主机账号授权、开放局域网和重启客户端都需要本人确认。如果当前会话已经无法执行命令，请按下方步骤直接解压使用。
 
 ## 第一次使用
 
-### 我是客户端使用者
+### 连接到已有中转站
 
-1. 解压并打开切换器，点 **导入连接文件**，选择管理员私下发来的 JSON。也可以手动填写以 `/v1` 结尾的地址和客户端密钥。
+1. 解压并打开 `CodexLanSwitcher.exe`。点击 **导入连接文件** 选择可信主机导出的 JSON，或直接填写以 `/v1` 结尾的中转地址和客户端密钥。
 2. 核对地址，保存当前工作。点击 **使用局域网中转**，等待本机命令检测。确认后会先验证中转与模型目录，再重启 Codex。
 3. 新建会话。需要用回个人账号时，点击 **切换至个人账号**。个人登录凭据不由切换器修改。
 
-### 我是主机管理员
+### 搭建自己的中转站
 
 1. 双击 **StartHost.exe**。首次启动自动选择未占用的端口、生成独立凭据并初始化空统计库。
-2. 点击 **复制管理密码** 和 **管理面板**，在本机登录，进入 [OAuth 登录页](docs/media/management.png) 完成有权使用的账号授权。也可以配置兼容 API。回控制台刷新模型数量。
+2. 点击 **复制管理密码**，再点 **管理面板**，在本机登录 [CPAMC 仪表盘](docs/media/cpamc.png)。进入 [OAuth 登录页](docs/media/management.png) 完成有权使用的账号授权。也可以配置兼容 API。回控制台刷新模型数量。
 3. 本机测试选择 **导出本机连接**。其他设备接入时，先选择可信网卡，点击 **开启局域网**，再 **导出局域网连接**。
-4. 使用 **用量统计** 查看仪表盘。关闭控制台后主机继续运行，要退出请点 **停止主机**。
+4. 点击 **用量统计**，按设备和模型查看用量。关闭控制台后主机继续运行，要退出请点 **停止主机**。
 
 > [!WARNING]
 > 内置局域网入口使用明文 HTTP，仅适合受控网络。不要映射到公网。管理和统计页面默认只绑定主机回环地址。主机数据目录包含账号与密钥，**只分享 Release 安装包**，不要分发已配置的数据目录。

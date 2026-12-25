@@ -6,6 +6,7 @@ const commands = JSON.parse(select('#commands').textContent);
 const shots = {
   switcher:'切换器首页，展示地址导入、模式切换和排查入口',
   host:'主机控制台的演示状态，地址与数量均为示例',
+  cpamc:'CPAMC 管理面板，新建主机的仪表盘，尚无账号和请求',
   usage:'用量统计，虚构请求和设备数据',
   repair:'模拟发生 Windows 1920 时的修复选择'
 };
@@ -35,7 +36,7 @@ function chooseRole(id) {
   select('#prompt-name').textContent=client?'客户端配置指令':'主机部署指令';
   select('#preview').textContent=commands[id].split('\n')[0];
   select('#scope').textContent=client?
-    '检查已有安装，校验下载包，准备连接文件。保留个人账号、模型与会话，确认前不切换。':
+    '检查已有安装，校验客户端并打开切换器。可导入文件或手动填写，确认前不会切换账号。':
     '检查端口，校验主机包并启动本机服务。核对统计状态，保留现有实例。账号授权和网卡选择由你完成。';
   resetButton();
   switchView(client?'switcher':'host');
@@ -94,4 +95,6 @@ all('dialog').forEach(dialog=>{
 select('#read').addEventListener('click',showReader);
 copyButton.addEventListener('click',copyCommand);
 select('#copy-full').addEventListener('click',copyCommand);
-chooseRole(new URLSearchParams(location.search).get('role')==='host'?'host':'client');
+const options = new URLSearchParams(location.search);
+chooseRole(options.get('role')==='host'?'host':'client');
+if (options.has('view')) switchView(options.get('view'));

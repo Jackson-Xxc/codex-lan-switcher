@@ -3,6 +3,6 @@
 先检查是否已安装 Codex 桌面版、当前用户是否已有切换器，保留我的账号、模型、会话和未保存工作。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1
 请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验客户端 ZIP。校验不符请停止，不要绕过系统策略。
 
-用 -Role Client -NoGui 准备客户端。如果我提供了可信主机导出的本地 JSON 文件路径，加入 -ConnectionFile 参数校验文件，确认目标地址是我指定的主机后再用 -Probe 检查模型目录。只传文件路径，不打印、上传或索要文件内容、密码、密钥。未提供文件时打开切换器，让我点「导入连接文件」。
+用 -Role Client -NoGui 准备客户端。如果我提供了可信主机导出的本地 JSON 文件路径，加入 -ConnectionFile 参数校验文件，确认目标地址是我指定的主机后再用 -Probe 检查模型目录。只传文件路径，不打印、上传或索要文件内容、密码、密钥。没有文件时，让我在切换器内自行填写以 /v1 结尾的中转地址和客户端密钥。不要让我把密钥发到对话里。
 
 最后用已校验的 CodexLanSwitcher.exe 打开界面。有连接文件时用 --connect 加路径预填。不要替我点击切换、关闭 Codex、修改沙箱或发起推理。告诉我哪些检查通过了，并提醒我保存工作，核对地址后点「使用局域网中转」。切换会重启 Codex。

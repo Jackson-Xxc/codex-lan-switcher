@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Codex LAN · 局域网中转与切换器</title>
   <link rel="icon" type="image/svg+xml" href="media/mark.svg">
-  <link rel="stylesheet" href="site.css">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="site.css?v=2">
+  <script src="site.js?v=2" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -36,7 +36,7 @@
       <div class="intro">
         <div class="release"><span class="win"><i></i><i></i><i></i><i></i></span> WINDOWS x64 <b></b><a href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/tag/v2.8.1">v2.8.1</a></div>
         <h1 id="title">Codex 切换器<br><em>与局域网中转</em></h1>
-        <p>在个人账号和局域网中转之间切换。导入连接文件即可接入，也能自己搭建主机、管理授权和查看用量。</p>
+        <p>在个人账号和局域网中转之间切换。连接已有中转站，或在自己的电脑上搭建主机、管理授权和查看用量。</p>
         <div class="downloads">
           <a class="btn primary" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip"><svg><use href="#download"/></svg> 下载客户端</a>
           <a class="btn second" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip"><svg><use href="#download"/></svg> 下载主机端</a>
@@ -50,6 +50,7 @@
         <div class="views" aria-label="查看其他界面" role="group">
           <button data-view="switcher" aria-pressed="true">切换器</button>
           <button data-view="host" aria-pressed="false">中转主机</button>
+          <button data-view="cpamc" aria-pressed="false">管理面板</button>
           <button data-view="usage" aria-pressed="false">用量统计</button>
           <button data-view="repair" aria-pressed="false">一键修复</button>
         </div>
@@ -69,20 +70,20 @@
       </div>
       <div class="guide">
         <div class="steps" data-panel="client">
-          <h3>同事给了你一个连接文件</h3>
+          <h3>连接到已有中转站</h3>
           <ol>
-            <li><strong>解压客户端</strong><p>打开 <code>CodexLanSwitcher.exe</code>，点击「导入连接文件」。</p></li>
-            <li><strong>核对主机地址</strong><p>选择收到的 JSON，或填写以 <code>/v1</code> 结尾的地址和客户端密钥。</p></li>
-            <li><strong>确认切换，开始新对话</strong><p>先保存工作。点击「使用局域网中转」，按检测结果确认。切换成功会重启 Codex。</p></li>
+            <li><strong>打开切换器</strong><p>安装好 Codex 桌面版后，解压客户端并打开 <code>CodexLanSwitcher.exe</code>。</p></li>
+            <li><strong>导入文件或手动填写</strong><p>点击「导入连接文件」选择主机导出的 JSON，或直接填写以 <code>/v1</code> 结尾的中转地址和客户端密钥。</p></li>
+            <li><strong>核对地址，确认切换</strong><p>保存工作，点击「使用局域网中转」。按提示确认，等 Codex 重启后再新建对话。</p></li>
           </ol>
           <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanClient-v2.8.1-win-x64.zip">下载客户端 ZIP <svg><use href="#download"/></svg></a>
         </div>
         <div class="steps" data-panel="host" hidden>
-          <h3>你负责管理这台中转主机</h3>
+          <h3>搭建自己的中转站</h3>
           <ol>
             <li><strong>一键启动本地服务</strong><p>完整解压后双击 <code>StartHost.exe</code>。首次启动自动选端口、生成密钥并创建空统计库。</p></li>
-            <li><strong>添加自己的授权</strong><p>点「复制管理密码」登录管理面板，在 <a href="media/management.png" data-zoom>OAuth 登录页</a> 完成授权。回到控制台刷新模型数。</p></li>
-            <li><strong>导出设备连接文件</strong><p>本机使用可直接导出。其他设备需先选择可信网卡，开启局域网，再私下发送连接文件。</p></li>
+            <li><strong>配置模型服务</strong><p>点「复制管理密码」，打开「管理面板」登录 <a href="media/cpamc.png" data-zoom>CPAMC</a>。选择 <a href="media/management.png" data-zoom>OAuth 登录</a> 或在「AI 提供商」配置 API，再回到控制台刷新状态。</p></li>
+            <li><strong>导出连接文件</strong><p>在同一台电脑上选「导出本机连接」。其他设备接入时，选择可信网卡并开启局域网，再点「导出局域网连接」。</p></li>
           </ol>
           <a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/CodexLanHost-v2.8.1-win-x64.zip">下载主机端 ZIP <svg><use href="#download"/></svg></a>
         </div>
@@ -90,14 +91,14 @@
           <div class="terminal-top"><span class="dots"><i></i><i></i><i></i></span><span id="prompt-name">客户端配置指令</span><span class="ext">.txt</span></div>
           <div class="prompt-text">
             <p id="preview">请在这台 Windows x64 电脑上帮我配置 Codex 局域网中转客户端，不部署主机。</p>
-            <p id="scope">检查已有安装，校验下载包，准备连接文件。保留个人账号、模型与会话，确认前不切换。</p>
+            <p id="scope">检查已有安装，校验客户端并打开切换器。可导入文件或手动填写，确认前不会切换账号。</p>
             <button class="read" id="read" type="button">查看完整指令 <svg><use href="#out"/></svg></button>
           </div>
           <div class="prompt-actions"><button class="btn primary" type="button" id="copy-btn"><svg><use href="#copy"/></svg><span>复制客户端指令</span></button><span id="result" role="status">粘贴到 Codex 对话</span></div>
           <noscript><a href="commands/client.txt">客户端指令</a> · <a href="commands/host.txt">主机指令</a></noscript>
         </article>
       </div>
-      <div class="safety"><svg><use href="#guard"/></svg><p><strong>不要把密钥发到聊天里。</strong> 指令只需要本地文件路径。上游登录、开放局域网和重启 Codex 都由你确认。若当前会话无法执行命令，请手动解压。</p></div>
+      <div class="safety"><svg><use href="#guard"/></svg><p><strong>不要把密钥发到聊天里。</strong> 使用连接文件时只需提供本地路径。手动填写时请直接在切换器中输入密钥。上游登录、开放局域网和重启 Codex 都由你确认。若当前会话无法执行命令，请手动解压。</p></div>
     </section>
 
     <section id="usage" class="wrap section">
@@ -131,7 +132,8 @@
     <section class="wrap section help" id="help">
       <div><div class="kicker"><i></i> SUPPORT</div><h2>常见问题</h2><a class="text-link" href="https://github.com/Jackson-Xxc/codex-lan-switcher/blob/main/docs/guides/troubleshooting.md">排查与恢复手册 <svg><use href="#out"/></svg></a></div>
       <div class="questions">
-        <details open><summary>下载哪个包？需要另装 Python 吗？</summary><p>已有中转只下载客户端。提供中转服务的电脑下载主机端，里面带有 Python、CLIProxyAPI 和管理面板。同一台电脑可以分别解压两个包。客户端需要已安装 Codex 桌面版。</p></details>
+        <details open><summary>下载哪个包？需要另装 Python 吗？</summary><p>接入已有中转站只需下载客户端。自己搭建请下载主机端，已包含 Python、CLIProxyAPI、CPAMC 管理面板和用量统计。同一台电脑可以分别解压两个包。客户端需要已安装 Codex 桌面版。</p></details>
+        <details><summary>在哪里查看仪表盘和用量？</summary><p>在主机上打开 <code>StartHost.exe</code>。点「复制管理密码」，再点「管理面板」，登录 <a href="media/cpamc.png" data-zoom>CPAMC 仪表盘</a> 查看请求、模型和日志。按设备查看 Token 或导出 CSV，请回到主机窗口点「用量统计」。</p></details>
         <details><summary>只有一台电脑也可以用吗？</summary><p>可以。主机上选择「导出本机连接」，再用同机的切换器导入。不必开启局域网。真实请求需要自行配置有权使用的模型服务。</p></details>
         <details><summary>为什么其他设备连不上？</summary><p>确认选对网卡、已开启局域网，导出的是局域网文件。首次部署时端口可能自动避让，请按控制台显示值检查路由和防火墙。局域网入口为明文 HTTP，仅适合可信网络。请勿映射到公网。</p></details>
         <details><summary>Windows 报 1920，可以恢复原设置吗？</summary><p>自动检测通过后可以选择「一键修复并切换」或「仅切换」。修复会备份配置并复测。备份仍匹配时，可在「排查与修复」中恢复原偏好。<a data-zoom href="media/diagnostics.png">查看排查界面</a></p></details>
@@ -146,6 +148,6 @@
   <dialog id="viewer" aria-label="放大预览"><button class="x" aria-label="关闭预览"><svg><use href="#close"/></svg></button><img alt="界面预览"></dialog>
   <dialog id="reader" aria-labelledby="reader-title"><button class="x" aria-label="关闭指令"><svg><use href="#close"/></svg></button><h3 id="reader-title">完整配置指令</h3>
     <textarea aria-label="可复制的配置指令" readonly></textarea><div class="prompt-actions"><button type="button" class="btn primary" id="copy-full"><svg><use href="#copy"/></svg>复制给 Codex</button><span id="full-result" role="status"></span></div></dialog>
-<script type="application/json" id="commands">{"client": "请在这台 Windows x64 电脑上帮我配置 Codex 局域网中转客户端，不部署主机。\n\n先检查是否已安装 Codex 桌面版、当前用户是否已有切换器，保留我的账号、模型、会话和未保存工作。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1\n请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验客户端 ZIP。校验不符请停止，不要绕过系统策略。\n\n用 -Role Client -NoGui 准备客户端。如果我提供了可信主机导出的本地 JSON 文件路径，加入 -ConnectionFile 参数校验文件，确认目标地址是我指定的主机后再用 -Probe 检查模型目录。只传文件路径，不打印、上传或索要文件内容、密码、密钥。未提供文件时打开切换器，让我点「导入连接文件」。\n\n最后用已校验的 CodexLanSwitcher.exe 打开界面。有连接文件时用 --connect 加路径预填。不要替我点击切换、关闭 Codex、修改沙箱或发起推理。告诉我哪些检查通过了，并提醒我保存工作，核对地址后点「使用局域网中转」。切换会重启 Codex。", "host": "请在这台 Windows x64 电脑上帮我部署 Codex 局域网中转主机、管理面板和用量统计。\n\n先检查已有中转、同版本安装和端口占用。保留现有实例、账号与配置。如果已有同一套主机，请优先复用。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1\n请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验主机 ZIP。校验不符请停止，不要绕过系统策略。\n\n优先用 Windows 自带的 Windows PowerShell 5.1（powershell.exe）。如果自动下载停滞，请从同一发布页下载 CodexLanHost-v2.8.1-win-x64.zip，放在脚本旁边再运行，由脚本核对 ZIP 哈希。\n\n运行 -Role Host -NoGui，在当前用户下准备主机。用 Host.cmd status 和本实例的本机统计端口 /api/health 核对中转、模型数与统计状态。不要读取会删除数据的 usage-queue，不发起真实推理，不输出或上传私钥、管理密码、连接文件及授权信息。不要改防火墙、开机启动或任何原有服务。\n\n打开已验证的 StartHost.exe。若没有可用模型，告诉我在「复制管理密码 → 管理面板 → OAuth 登录」由本人完成有权使用的账号授权。先保持仅本机访问，等我确认可信网卡后再启用局域网，并指导我私下交付连接文件。分别说明服务是否已启动、账号是否就绪，以及跨设备连接是否已验证。"}</script>
+<script type="application/json" id="commands">{"client": "请在这台 Windows x64 电脑上帮我配置 Codex 局域网中转客户端，不部署主机。\n\n先检查是否已安装 Codex 桌面版、当前用户是否已有切换器，保留我的账号、模型、会话和未保存工作。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1\n请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验客户端 ZIP。校验不符请停止，不要绕过系统策略。\n\n用 -Role Client -NoGui 准备客户端。如果我提供了可信主机导出的本地 JSON 文件路径，加入 -ConnectionFile 参数校验文件，确认目标地址是我指定的主机后再用 -Probe 检查模型目录。只传文件路径，不打印、上传或索要文件内容、密码、密钥。没有文件时，让我在切换器内自行填写以 /v1 结尾的中转地址和客户端密钥。不要让我把密钥发到对话里。\n\n最后用已校验的 CodexLanSwitcher.exe 打开界面。有连接文件时用 --connect 加路径预填。不要替我点击切换、关闭 Codex、修改沙箱或发起推理。告诉我哪些检查通过了，并提醒我保存工作，核对地址后点「使用局域网中转」。切换会重启 Codex。", "host": "请在这台 Windows x64 电脑上帮我部署 Codex 局域网中转主机、管理面板和用量统计。\n\n先检查已有中转、同版本安装和端口占用。保留现有实例、账号与配置。如果已有同一套主机，请优先复用。只从 Jackson-Xxc/codex-lan-switcher 的 v2.8.1 发布页获取 Install-CodexLan.ps1，地址为 https://github.com/Jackson-Xxc/codex-lan-switcher/releases/download/v2.8.1/Install-CodexLan.ps1\n请核对脚本的 SHA-256 为 705bb0370567ebaf7d83356b6dd0e61034df4cf33dd8acd75bc03ad25a1c56d3，阅读脚本确认行为后再运行。脚本会核验主机 ZIP。校验不符请停止，不要绕过系统策略。\n\n优先用 Windows 自带的 Windows PowerShell 5.1（powershell.exe）。如果自动下载停滞，请从同一发布页下载 CodexLanHost-v2.8.1-win-x64.zip，放在脚本旁边再运行，由脚本核对 ZIP 哈希。\n\n运行 -Role Host -NoGui，在当前用户下准备主机。用 Host.cmd status 和本实例的本机统计端口 /api/health 核对中转、模型数与统计状态。不要读取会删除数据的 usage-queue，不发起真实推理，不输出或上传私钥、管理密码、连接文件及授权信息。不要改防火墙、开机启动或任何原有服务。\n\n打开已验证的 StartHost.exe。若没有可用模型，指导我点击「复制管理密码」和「管理面板」，在 CPAMC 中自行完成 OAuth 登录或配置有权使用的 API。默认仅本机访问，指导我选择「导出本机连接」。需要接入其他设备时，等我确认可信网卡后再启用局域网，并指导我安全传输导出的局域网连接文件。分别说明服务是否已启动、账号是否就绪，以及跨设备连接是否已验证。"}</script>
 </body>
 </html>
